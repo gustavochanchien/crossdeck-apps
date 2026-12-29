@@ -1,0 +1,16 @@
+{
+  "app_id": "lockstudio",
+  "display_name": "Lockscreen Studio",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Custom lockscreen builder: Weather, Reading Stats, Charge Graph, Wi-Fi, QR, HD Moon, Photo & Notes.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["net", "reader", "storage"],
+  "lockscreen": {
+    "enabled": true,
+    "net": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 3600
+  }
+}

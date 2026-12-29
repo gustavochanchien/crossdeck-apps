@@ -8,6 +8,7 @@ All apps here are 1-click installable directly on-device via **Apps â†’ Store â†
 
 | App | ID | Category | Description |
 | :--- | :--- | :--- | :--- |
+| **Lockscreen Studio** | `lockstudio` | Lockscreen | Custom 3-row / split-column lockscreen builder: Weather (IP locate or city lookup, multi-day offline cache, midnight battery-gated refresh), Reading Stats (book bar, multi-book %, today/week/month/year, WPM), Charge Graph, Wi-Fi Networks, QR Code, HD Moon Cycle, Photo Card & Notes Card. |
 | **Magic 8-Ball** | `magic8ball` | Games | Classic 20-answer Magic 8-Ball with physical shake-to-ask (`ctx.device:shake()`) and tap/button support. |
 
 ## Structure

@@ -4,6 +4,25 @@
   "base_url": "https://raw.githubusercontent.com/gustavochanchien/crossdeck-apps/main/apps/",
   "apps": [
     {
+      "id": "lockstudio",
+      "title": "Lockscreen Studio",
+      "description": "Custom lockscreen builder: Weather (IP/city + midnight battery-gated sync), Reading Stats, Charge Graph, Wi-Fi, QR, HD Moon, Photo & Notes.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "index.lua",
+        "lockscreen.lua",
+        "lib/cfg.lua",
+        "lib/weather.lua",
+        "lib/w_reading.lua",
+        "lib/w_sys.lua",
+        "lib/widgets.lua"
+      ]
+    },
+    {
       "id": "magic8ball",
       "title": "Magic 8-Ball",
       "description": "Shake your e-reader or press Select to ask fate — classic 20-answer Magic 8-Ball.",
