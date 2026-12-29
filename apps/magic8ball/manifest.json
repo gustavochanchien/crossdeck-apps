@@ -1,0 +1,10 @@
+{
+  "app_id": "magic8ball",
+  "display_name": "Magic 8-Ball",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Shake your e-reader or press Select to ask fate — classic 20-answer Magic 8-Ball.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}

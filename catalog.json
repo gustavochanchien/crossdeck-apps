@@ -1,0 +1,20 @@
+{
+  "name": "CrossDeck Apps",
+  "schema_version": 1,
+  "base_url": "https://raw.githubusercontent.com/gustavochanchien/crossdeck-apps/main/apps/",
+  "apps": [
+    {
+      "id": "magic8ball",
+      "title": "Magic 8-Ball",
+      "description": "Shake your e-reader or press Select to ask fate — classic 20-answer Magic 8-Ball.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "index.lua"
+      ]
+    }
+  ]
+}
