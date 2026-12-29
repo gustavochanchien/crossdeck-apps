@@ -13,6 +13,7 @@
       "lockscreen": true,
       "files": [
         "manifest.json",
+        "favicon.ico",
         "index.lua",
         "lockscreen.lua",
         "lib/cfg.lua",
@@ -32,6 +33,7 @@
       "lockscreen": false,
       "files": [
         "manifest.json",
+        "favicon.ico",
         "index.lua"
       ]
     }
