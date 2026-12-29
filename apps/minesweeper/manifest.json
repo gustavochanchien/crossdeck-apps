@@ -1,0 +1,10 @@
+{
+  "app_id": "minesweeper",
+  "display_name": "Minesweeper",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Logic-solvable Minesweeper in 3 sizes with flags, hint and undo. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": []
+}

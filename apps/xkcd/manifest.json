@@ -1,0 +1,18 @@
+{
+  "app_id": "xkcd",
+  "display_name": "xkcd",
+  "version": "1.3.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Daily xkcd comics with offline cache, alt text, favourites, zoom and sleep screen. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.26",
+  "permissions": [
+    "net"
+  ],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 3600,
+    "net": true
+  }
+}

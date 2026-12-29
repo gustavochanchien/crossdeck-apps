@@ -1,0 +1,10 @@
+{
+  "app_id": "lightsout",
+  "display_name": "Lights Out",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "5x5 toggle grid puzzle with optimal solver target, hint and undo. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": []
+}

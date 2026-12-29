@@ -1,0 +1,18 @@
+{
+  "app_id": "weather",
+  "display_name": "Weather",
+  "version": "1.2.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Open-Meteo hourly and 4-day forecast with live lockscreen. Native keypress + touch controls.",
+  "entry": "index.lua",
+  "api": "2.26",
+  "permissions": [
+    "net"
+  ],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 900,
+    "net": true
+  }
+}

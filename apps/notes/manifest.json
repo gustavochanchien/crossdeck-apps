@@ -1,0 +1,15 @@
+{
+  "app_id": "notes",
+  "display_name": "Notes",
+  "version": "1.2.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "8-page notes with typed text, QR codes, drawing and live lockscreen. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": [],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 60
+  }
+}

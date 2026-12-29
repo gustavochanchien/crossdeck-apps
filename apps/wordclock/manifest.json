@@ -1,0 +1,15 @@
+{
+  "app_id": "wordclock",
+  "display_name": "Word Clock",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Typographic word clock (EN/TR/DE) with live lockscreen. Native keypress + touch controls.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": [],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 60
+  }
+}

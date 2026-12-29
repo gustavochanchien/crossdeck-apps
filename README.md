@@ -1,19 +1,37 @@
 # CrossDeck Apps
 
-Official Lua XTApp catalog for [CrossDeck](https://github.com/gustavochanchien/CrossDeck) e-reader firmware (Xteink X3 / X4 / compatible devices).
+Official Lua XTApp catalog for [CrossDeck](https://github.com/gustavochanchien/CrossDeck) e-reader firmware (Xteink X3 / X4 / X4 Pro / compatible devices).
 
-All apps here are 1-click installable directly on-device via **Apps → Store → CrossDeck Apps** (or via Web Studio).
+All apps here are **keypress-native** (full D-pad + OK + Back navigation on button-only devices like X3/X4, plus full touch support on X4 Pro) and 1-click installable directly on-device via **Apps → Store → CrossDeck Apps** (or via Web Studio).
 
 ## Apps
 
-| App | ID | Category | Description |
-| :--- | :--- | :--- | :--- |
-| **Lockscreen Studio** | `lockstudio` | Lockscreen | Custom 3-row / split-column lockscreen builder: Weather (IP locate or city lookup, multi-day offline cache, midnight battery-gated refresh), Reading Stats (book bar, multi-book %, today/week/month/year, WPM), Charge Graph, Wi-Fi Networks, QR Code, HD Moon Cycle, Photo Card & Notes Card. |
-| **Magic 8-Ball** | `magic8ball` | Games | Classic 20-answer Magic 8-Ball with physical shake-to-ask (`ctx.device:shake()`) and tap/button support. |
+| App | ID | Tag | Category | Lockscreen | Controls |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **Lockscreen Studio** | `lockstudio` | CrossDeck | Lockscreen | Yes | Up/Down move, OK select, Back return/exit |
+| **Magic 8-Ball** | `magic8ball` | CrossDeck | Games | — | Shake or OK/Right/Down to ask, Left/Up reset |
+| **Word Clock** | `wordclock` | `X3 PORT` | Lockscreen | Yes | Left/Right focus button, Up/Down cycle language, OK activate |
+| **Literary Clock** | `litclock` | `X3 PORT` | Lockscreen | Yes | Up/Down cycle quotes, Left/Right focus button, OK activate |
+| **Weather** | `weather` | `X3 PORT` | Lockscreen | Yes | Left/Right focus toolbar, Up/Down pick city, OK activate |
+| **Notes** | `notes` | `X3 PORT` | Lockscreen | Yes | Left/Right toolbar, Down to canvas reticle, OK add text/QR |
+| **Tasks** | `tasks` | `X3 PORT` | Lockscreen | Yes | Up/Down select row, OK open/tick, Right row menu, Down to toolbar |
+| **xkcd** | `xkcd` | `X3 PORT` | Lockscreen | Yes | Left/Right prev/next (or pan zoomed), Up star, Down/OK toolbar |
+| **Sudoku** | `sudoku` | `X3 PORT` | Games | — | Arrows move grid, OK pick digit (1–9), Down/Back switch zones |
+| **Chess Puzzles** | `chess` | `X3 PORT` | Games | — | Arrows move cursor, OK select/move piece, Down at bottom for menu |
+| **2048** | `game2048` | `X3 PORT` | Games | — | Arrows slide tiles in all 4 directions, OK new game confirm |
+| **Minesweeper** | `minesweeper` | `X3 PORT` | Games | — | Arrows move cursor, OK open/flag, Down at bottom for toolbar |
+| **Lights Out** | `lightsout` | `X3 PORT` | Games | — | Arrows move 5×5 cursor, OK toggle light, Down at bottom for toolbar |
+| **Slide Puzzle** | `slidepuzzle` | `X3 PORT` | Games | — | Arrows slide tiles directly, OK opens New/Size/Stats/Settings bar |
 
 ## Structure
 
 Each app lives under `apps/<app_id>/` with:
 - `manifest.json` — XTApp metadata (`app_id`, `display_name`, `version`, `entry`, `api`, `permissions`, optional `lockscreen`)
+- `favicon.ico` — 32×32 monochrome/RGBA icon rendered in CrossDeck's Installed & Store views
 - `index.lua` — Lua 5.4 script targeting the CrossDeck / Licorice XTApp runtime
-- Optional `lockscreen.lua` and `data/` assets
+- Optional `lockscreen.lua`, `lib/`, and `data/` assets
+
+## Credits & Licensing
+
+CrossDeck-original apps (`lockstudio`, `magic8ball`) and keypress adaptations are MIT-licensed.
+Keypress ports of `wordclock`, `litclock`, `weather`, `notes`, `tasks`, `xkcd`, `sudoku`, `chess`, `game2048`, `minesweeper`, `lightsout`, and `slidepuzzle` are adapted from [omer-faruq-xteink/touch-licorice-apps](https://github.com/omer-faruq-xteink/touch-licorice-apps) under the MIT License. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md) for full third-party credits.

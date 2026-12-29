@@ -1,0 +1,15 @@
+{
+  "app_id": "litclock",
+  "display_name": "Literary Clock",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Public-domain book quote for every minute of the day, with live lockscreen. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": [],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 60
+  }
+}

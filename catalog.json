@@ -26,7 +26,7 @@
     {
       "id": "magic8ball",
       "title": "Magic 8-Ball",
-      "description": "Shake your e-reader or press Select to ask fate — classic 20-answer Magic 8-Ball.",
+      "description": "Shake your e-reader or press Select to ask fate \u2014 classic 20-answer Magic 8-Ball.",
       "version": "1.0.0",
       "author": "CrossDeck",
       "category": "Games",
@@ -36,6 +36,227 @@
         "favicon.ico",
         "index.lua"
       ]
+    },
+    {
+      "id": "wordclock",
+      "title": "Word Clock",
+      "description": "Typographic word clock (EN/TR/DE) & live lockscreen with native keypress controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "litclock",
+      "title": "Literary Clock",
+      "description": "Book quotes for every minute of the day & live lockscreen with native keypress controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua",
+        "data/h00.txt",
+        "data/h01.txt",
+        "data/h02.txt",
+        "data/h03.txt",
+        "data/h04.txt",
+        "data/h05.txt",
+        "data/h06.txt",
+        "data/h07.txt",
+        "data/h08.txt",
+        "data/h09.txt",
+        "data/h10.txt",
+        "data/h11.txt",
+        "data/h12.txt",
+        "data/h13.txt",
+        "data/h14.txt",
+        "data/h15.txt",
+        "data/h16.txt",
+        "data/h17.txt",
+        "data/h18.txt",
+        "data/h19.txt",
+        "data/h20.txt",
+        "data/h21.txt",
+        "data/h22.txt",
+        "data/h23.txt"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "weather",
+      "title": "Weather",
+      "description": "Open-Meteo hourly & 4-day forecast + live lockscreen with native keypress controls.",
+      "version": "1.2.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "notes",
+      "title": "Notes",
+      "description": "8-page typed notes, QR codes, drawing & live lockscreen with native keypress controls.",
+      "version": "1.2.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "tasks",
+      "title": "Tasks",
+      "description": "Checklists, repeating tasks, Todoist/Google/TickTick sync & lockscreen with native keypress controls.",
+      "version": "1.6.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua",
+        "lib/remote.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "xkcd",
+      "title": "xkcd",
+      "description": "Daily xkcd comic viewer, offline cache, favourites & sleep screen with native keypress controls.",
+      "version": "1.3.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "sudoku",
+      "title": "Sudoku",
+      "description": "9x9 Sudoku with 2400 puzzles in 4 difficulties and native keypress controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "data/easy.txt",
+        "data/medium.txt",
+        "data/hard.txt",
+        "data/diabolical.txt"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "chess",
+      "title": "Chess Puzzles",
+      "description": "2400 Lichess tactics & mate puzzles across 6 tiers with native keypress controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "data/mate1.txt",
+        "data/mate2.txt",
+        "data/easy.txt",
+        "data/medium.txt",
+        "data/hard.txt",
+        "data/expert.txt"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "game2048",
+      "title": "2048",
+      "description": "Classic 4x4 sliding-tile puzzle with native 4-way keypress & swipe controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "minesweeper",
+      "title": "Minesweeper",
+      "description": "Logic-solvable Minesweeper in 3 sizes with native keypress controls, flags, hint & undo.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "lightsout",
+      "title": "Lights Out",
+      "description": "5x5 toggle grid puzzle with optimal solver hint, undo & native keypress controls.",
+      "version": "1.1.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ],
+      "badge": "X3 PORT"
+    },
+    {
+      "id": "slidepuzzle",
+      "title": "Slide Puzzle",
+      "description": "3x3 to 7x7 sliding-tile puzzle with records and native keypress controls.",
+      "version": "1.4.0",
+      "author": "CrossDeck X3 PORT",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ],
+      "badge": "X3 PORT"
     }
   ]
 }

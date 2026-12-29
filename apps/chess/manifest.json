@@ -1,0 +1,10 @@
+{
+  "app_id": "chess",
+  "display_name": "Chess Puzzles",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "2400 Lichess tactics and mate-in-1/2 puzzles across 6 tiers. Native keypress + touch controls.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": []
+}

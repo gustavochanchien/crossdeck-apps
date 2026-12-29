@@ -1,0 +1,10 @@
+{
+  "app_id": "game2048",
+  "display_name": "2048",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Classic 4x4 sliding-tile puzzle with best score persistence. Native 4-way keypress + swipe.",
+  "entry": "index.lua",
+  "api": "2.2",
+  "permissions": []
+}

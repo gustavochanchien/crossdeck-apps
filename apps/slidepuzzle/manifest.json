@@ -1,0 +1,10 @@
+{
+  "app_id": "slidepuzzle",
+  "display_name": "Slide Puzzle",
+  "version": "1.4.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Sliding-tile puzzle from 3x3 to 7x7 with best times and move records. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": []
+}

@@ -85,7 +85,7 @@ end
 
 function on_input(ctx, ev)
   if not ev then return false end
-  if ev.type == "key" and ev.phase == "up" then
+  if ev.type == "key" and (ev.phase == "down" or ev.phase == "up" or not ev.phase) then
     if ev.key == "ok" or ev.key == "right" or ev.key == "down" then
       trigger_shake(ctx)
       return true

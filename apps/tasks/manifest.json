@@ -1,0 +1,19 @@
+{
+  "app_id": "tasks",
+  "display_name": "Tasks",
+  "version": "1.6.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "Checklists, repeating tasks, Todoist/Google/TickTick sync and live lockscreen. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.39",
+  "permissions": [
+    "net",
+    "folders"
+  ],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 900,
+    "net": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "app_id": "sudoku",
+  "display_name": "Sudoku",
+  "version": "1.1.0",
+  "author": "CrossDeck X3 PORT",
+  "description": "9x9 Sudoku with 2400 puzzles across 4 difficulties and conflict check. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.0",
+  "permissions": []
+}
