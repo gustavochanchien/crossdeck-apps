@@ -262,11 +262,17 @@ function on_input(ctx, ev)
     return true
   end
   local items = menuItems(ctx)
-  if ev.type == "key" and (ev.phase == "down" or ev.phase == "hold") then
+  if ev.type == "key" and ev.key == "back" then
+    if ev.phase == "up" or not ev.phase then
+      if screen == "home" then return false end
+      goBack(ctx)
+    end
+    return true
+  end
+  if ev.type == "key" and (ev.phase == "down" or ev.phase == "hold" or not ev.phase) then
     if ev.key == "up" or ev.key == "left" then if #items > 0 then sel = ((sel - 2) % #items) + 1 end; ctx:invalidate(); return true
     elseif ev.key == "down" or ev.key == "right" then if #items > 0 then sel = (sel % #items) + 1 end; ctx:invalidate(); return true
-    elseif ev.key == "ok" then activate(ctx, items[sel]); return true
-    elseif ev.key == "back" then goBack(ctx); return true end
+    elseif ev.key == "ok" then activate(ctx, items[sel]); return true end
   elseif ev.gesture == "tap" then
     local d = ctx.device:display()
     if ev.y <= 50 and ev.x >= d.width - 120 then goBack(ctx); return true end

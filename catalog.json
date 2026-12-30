@@ -38,6 +38,106 @@
       ]
     },
     {
+      "id": "battleship",
+      "title": "Battleship",
+      "description": "8x8 naval battle vs Hunt & Target AI with enemy radar and fleet status.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "tictactoe",
+      "title": "Tic-Tac-Toe",
+      "description": "Classic 3x3 Tic-Tac-Toe with Unbeatable Minimax AI, Casual AI, or 2-Player mode.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "mastermind",
+      "title": "Mastermind",
+      "description": "Classic 4-slot codebreaker with 6 symbols, 10 guesses, and exact/misplaced peg feedback.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "chessplay",
+      "title": "Chess vs AI",
+      "description": "Full Chess game against AI or 2-Player pass-and-play with legal move dots, undo and saved games.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "calculator",
+      "title": "Calculator",
+      "description": "Scientific expression calculator with keypad, trig, powers, sqrt, ln, ANS and history.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Tools",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "dailyquotes",
+      "title": "Daily Quotes",
+      "description": "Timeless literary & philosophical quotes with daily rotation, custom quotes, favourites and live lockscreen.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "qrwallet",
+      "title": "QR Wallet",
+      "description": "Save, pin and display scannable QR codes (links, Wi-Fi, contacts) with optional lockscreen card.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
       "id": "wordclock",
       "title": "Word Clock",
       "description": "Typographic word clock (EN/TR/DE) & live lockscreen with native keypress controls.",

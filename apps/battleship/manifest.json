@@ -1,0 +1,10 @@
+{
+  "app_id": "battleship",
+  "display_name": "Battleship",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "8x8 naval battle vs Hunt & Target AI with enemy radar and fleet status. Native keypress + touch.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}

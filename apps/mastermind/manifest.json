@@ -1,0 +1,10 @@
+{
+  "app_id": "mastermind",
+  "display_name": "Mastermind",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Classic 4-slot codebreaker with 6 symbols, 10 guesses, and exact/misplaced peg feedback.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}

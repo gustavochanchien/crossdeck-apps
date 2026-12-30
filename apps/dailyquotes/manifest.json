@@ -1,0 +1,15 @@
+{
+  "app_id": "dailyquotes",
+  "display_name": "Daily Quotes",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Timeless literary & philosophical quotes with daily rotation, custom quotes, favourites and live lockscreen.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": [],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 3600
+  }
+}

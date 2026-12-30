@@ -1,0 +1,10 @@
+{
+  "app_id": "chessplay",
+  "display_name": "Chess vs AI",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Full Chess game against AI or 2-Player pass-and-play with legal move dots, undo and saved games.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}
