@@ -212,30 +212,19 @@ end
 
 function M.moon(_, g, x, y, w, h, _, now, ui)
   local fg = ui.fg or "black"
-  local sm, m = (w < 260), moonInfo(now)
-  ui.card(g, x, y, w, h, "MOON", m.illum .. "%")
-  local ah = h - 40
-  if sm then
-    local r = math.max(22, math.min(44, math.floor(math.min(w - 36, ah - 46) / 2)))
-    local cx, cy = x + math.floor(w / 2), y + 34 + r + 4
-    g:moon(cx, cy, r, m.phase)
-    if ui.dark then g:circle(cx, cy, r + 1, { thickness = 1, color = fg }) end
-    local nm = ui.clip(g, m.name, "small", w - 16, true)
-    g:text(x + math.floor((w - g:measure(nm, { font = "small", bold = true })) / 2), cy + r + 8, nm, { font = "small", bold = true, color = fg })
-    if cy + r + 26 <= y + h - 10 then
-      local sb = string.format("Full %dd | New %dd", m.toFull, m.toNew)
-      g:text(x + math.floor((w - g:measure(sb, { font = "small" })) / 2), cy + r + 25, sb, { font = "small", color = fg })
-    end
-  else
-    local r = math.max(30, math.min(58, math.floor((ah - 12) / 2)))
-    local cx, cy = x + 22 + r, y + 34 + math.floor(ah / 2)
-    g:moon(cx, cy, r, m.phase)
-    if ui.dark then g:circle(cx, cy, r + 1, { thickness = 1, color = fg }) end
-    local tx, tw = cx + r + 20, (x + w - 14) - (cx + r + 20)
-    g:text(tx, cy - 36, ui.clip(g, m.name, "large", tw, true), { font = "large", bold = true, color = fg })
-    g:text(tx, cy - 6, string.format("%d%% lit | Day %.1f / 29.5", m.illum, m.age), { font = "small", color = fg })
-    g:text(tx, cy + 16, string.format("Full in %dd | New in %dd", m.toFull, m.toNew), { font = "small", color = fg })
-  end
+  local m = moonInfo(now)
+  local badge = (m.toFull == 0) and "FULL MOON" or ("FULL IN " .. tostring(m.toFull) .. "d")
+  local bw = g:measure(badge, { font = "small" })
+  local title = ui.clip(g, string.upper(m.name), "small", math.max(40, w - 32 - bw), true)
+  ui.card(g, x, y, w, h, title, badge)
+  local bodyTop = y + 30
+  local bodyH = math.max(36, h - 38)
+  local bodyW = math.max(36, w - 20)
+  local r = math.max(18, math.floor((math.min(bodyW, bodyH) - 8) / 2))
+  local cx = x + math.floor(w / 2)
+  local cy = bodyTop + math.floor(bodyH / 2)
+  g:moon(cx, cy, r, m.phase)
+  if ui.dark then g:circle(cx, cy, r + 1, { thickness = 1, color = fg }) end
 end
 
 function M.photo(_, g, x, y, w, h, cfg, _, ui)

@@ -99,7 +99,11 @@ function M.searchCity(ctx, q)
   q = tostring(q or ""):gsub("^%s+", ""):gsub("%s+$", "")
   if #q < 2 then return nil, "short" end
   local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
-  local d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
+  -- Plain HTTP primary avoids the ~35 KB wolfSSL TLS heap spike on ESP32-C3.
+  local d, err = getJson(ctx, "http://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
+  if not d and err ~= "no_saved_wifi" and err ~= "wifi_timeout" and err ~= "no_wifi" and err ~= "no_net" and err ~= "permission_denied" then
+    d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
+  end
   if not d then return nil, err end
   local out = {}
   if type(d.results) == "table" then
@@ -122,10 +126,14 @@ function M.fetchForecast(ctx, cfg, bg)
   if not cfg.weather_lat or not cfg.weather_lon then return nil, "no_loc" end
   local days = math.max(1, math.min(14, math.floor(tonumber(cfg.weather_days) or 7)))
   local u = (cfg.weather_unit == "C") and "celsius" or "fahrenheit"
-  local url = string.format(
-    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&forecast_days=%d&timezone=auto",
+  -- Plain HTTP primary avoids the ~35 KB wolfSSL TLS heap spike on ESP32-C3.
+  local qs = string.format(
+    "api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&forecast_days=%d&timezone=auto",
     tonumber(cfg.weather_lat), tonumber(cfg.weather_lon), u, days)
-  local d, err = getJson(ctx, url, not bg)
+  local d, err = getJson(ctx, "http://" .. qs, not bg)
+  if not d and err ~= "no_saved_wifi" and err ~= "wifi_timeout" and err ~= "no_wifi" and err ~= "no_net" and err ~= "permission_denied" then
+    d, err = getJson(ctx, "https://" .. qs, not bg)
+  end
   if not d then return nil, err end
   local now = ctx.clock:now()
   local cur = type(d.current) == "table" and d.current or {}

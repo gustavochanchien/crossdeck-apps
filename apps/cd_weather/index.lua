@@ -44,7 +44,7 @@ end
 local function fetch(x)
  if not cfg.lat then return nil,"Set location"end
  local u,wu=cfg.unit=="C" and"celsius"or"fahrenheit",cfg.unit=="C" and"kmh"or"mph"
- local d,e=getJ(x,sf("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&wind_speed_unit=%s&forecast_days=7&forecast_hours=6&timezone=auto",cfg.lat,cfg.lon,u,wu))
+ local d,e=getJ(x,sf("http://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&wind_speed_unit=%s&forecast_days=7&forecast_hours=6&timezone=auto",cfg.lat,cfg.lon,u,wu))
  if not d then return nil,e end
  local n,cu,dl,hl,ds,hs=x.clock and x.clock:now(),d.current or{},d.daily or{},d.hourly or{},{},{}
  for i=1,mn(7,#(dl.time or{})) do ds[i]={d=ts(dl.time[i]),k=rd((dl.weather_code or{})[i]),hi=rd((dl.temperature_2m_max or{})[i]),lo=rd((dl.temperature_2m_min or{})[i]),r=rd((dl.precipitation_probability_max or{})[i])} end
@@ -111,7 +111,7 @@ local function doAct(x,k)
   x.input:text({title="Search City",text=cfg.city or"",max_bytes=64},function(c,s)
    s=type(s)=="string" and s:gsub("^%s+",""):gsub("%s+$","") or""; if #s<2 then return end
    runNet(c,"Searching...",function()
-    local d,e=getJ(c,"https://geocoding-api.open-meteo.com/v1/search?name="..(c.url and c.url:encode(s) or s:gsub(" ","%%20")).."&count=3&language=en&format=json")
+    local d,e=getJ(c,"http://geocoding-api.open-meteo.com/v1/search?name="..(c.url and c.url:encode(s) or s:gsub(" ","%%20")).."&count=3&language=en&format=json")
     local out={}
     for _,r in ipairs(d and type(d.results)=="table" and d.results or{}) do
      local a,o=tn(r.latitude),tn(r.longitude)
