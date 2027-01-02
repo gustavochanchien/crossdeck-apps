@@ -10,6 +10,11 @@ M.WIDGET_LABELS = {
   wifi = "Wi-Fi Networks", qr = "QR Code", moon = "HD Moon Cycle",
   photo = "Photo Card", notes = "Notes Card", none = "Empty",
 }
+M.WIDGET_SHORT = {
+  weather = "Weather", reading = "Reading", charge = "Charge",
+  wifi = "Wi-Fi", qr = "QR Code", moon = "Moon",
+  photo = "Photo", notes = "Notes", none = "Empty",
+}
 M.READING_STYLES = { "creative", "book_bar", "multi_books", "time_grid" }
 M.READING_STYLE_LABELS = {
   creative = "All-in-One (Bar+Time+WPM)", book_bar = "Book Status Bar",
@@ -28,6 +33,7 @@ function M.defaults()
       { mode = "single", left = "reading", right = "none" },
       { mode = "split", left = "moon", right = "charge" },
     },
+    dark_mode = false,
     weather_lat = nil, weather_lon = nil, weather_city = "", weather_loc_mode = "none",
     weather_unit = "F", weather_days = 7, weather_refresh = "midnight", weather_min_batt = 30,
     reading_style = "creative", reading_period = "all4",
@@ -58,6 +64,7 @@ function M.load(ctx)
       end
     end
   end
+  c.dark_mode = (c.dark_mode == true)
   return c
 end
 
@@ -92,14 +99,15 @@ function M.recordBattery(ctx)
   local ts = (now and now.valid) and (now.epoch_sec or 0) or 0
   local pct = math.max(0, math.min(100, math.floor(tonumber(b.percent) or 0)))
   local chg = b.charging and 1 or 0
+  local mv = math.floor(tonumber(b.voltage_mv) or 0)
   local log = M.loadChargeLog(ctx)
   local last = log[#log]
   local add = not last
     or (ts > 0 and (tonumber(last.t) or 0) > 0 and (ts - tonumber(last.t) >= 900 or math.abs(pct - (tonumber(last.p) or 0)) >= 2 or chg ~= (tonumber(last.c) or 0)))
     or (math.abs(pct - (tonumber(last.p) or 0)) >= 1 or chg ~= (tonumber(last.c) or 0))
   if add then
-    log[#log + 1] = { t = ts, p = pct, c = chg }
-    while #log > 28 do table.remove(log, 1) end
+    log[#log + 1] = { t = ts, p = pct, c = chg, v = mv }
+    while #log > 36 do table.remove(log, 1) end
     local ok, raw = pcall(ctx.json.encode, log)
     if ok and type(raw) == "string" then ctx.storage:write(CHG_FILE, raw) end
   end

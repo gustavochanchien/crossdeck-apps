@@ -25,15 +25,18 @@ function M.loadCache(ctx)
   return (ok and type(d) == "table") and d or nil
 end
 
-local function getJson(ctx, url)
+local function getJson(ctx, url, interactive)
   if not ctx.net then return nil, "no_net" end
+  if interactive and ctx.net.keep_wifi then ctx.net:keep_wifi(180000) end
   local st = ctx.net:status()
   if not st or not st.connected then
-    if not ctx.net:connect(8000) then return nil, "offline" end
+    if not ctx.net:connect(12000) then return nil, "no_wifi" end
+    if interactive and ctx.net.keep_wifi then ctx.net:keep_wifi(180000) end
   end
   local resp = nil
   ctx.net:request({ url = url, method = "GET", timeout_ms = 10000 }, function(_, r) resp = r end)
-  if not resp then return nil, "failed" end
+  if not resp then return nil, "request_failed" end
+  if resp.error == "no_network" then return nil, "no_wifi" end
   if not resp.ok or tonumber(resp.status or 0) ~= 200 or not resp.body or #resp.body == 0 then
     return nil, tostring(resp.error or ("http_" .. tostring(resp.status or 0)))
   end
@@ -42,22 +45,36 @@ local function getJson(ctx, url)
   return parsed, nil
 end
 
+local function fmtCity(city, reg, lat, lon)
+  city, reg = tostring(city or ""), tostring(reg or "")
+  if #city > 0 and #reg > 0 then return city .. ", " .. reg end
+  return (#city > 0) and city or string.format("%.2f,%.2f", lat, lon)
+end
+
 function M.locateByIp(ctx)
-  local d, err = getJson(ctx, "https://ipwho.is/")
-  if not d then return nil, err end
-  if d.success == false then return nil, tostring(d.message or "ip_fail") end
-  local lat, lon = tonumber(d.latitude), tonumber(d.longitude)
-  if not lat or not lon then return nil, "no_coords" end
-  local city, reg = tostring(d.city or ""), tostring(d.region_code or d.country_code or "")
-  local lbl = (#city > 0 and #reg > 0) and (city .. ", " .. reg) or (#city > 0 and city or string.format("%.2f,%.2f", lat, lon))
-  return { lat = lat, lon = lon, city = lbl, mode = "ip" }, nil
+  local d, err = getJson(ctx, "https://ipwho.is/", true)
+  if err == "no_wifi" or err == "no_net" then return nil, err end
+  if d and d.success ~= false then
+    local lat, lon = tonumber(d.latitude), tonumber(d.longitude)
+    if lat and lon then
+      return { lat = lat, lon = lon, city = fmtCity(d.city, d.region_code or d.country_code, lat, lon), mode = "ip" }, nil
+    end
+  end
+  local d2, err2 = getJson(ctx, "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true)
+  if d2 and d2.status == "success" then
+    local lat, lon = tonumber(d2.lat), tonumber(d2.lon)
+    if lat and lon then
+      return { lat = lat, lon = lon, city = fmtCity(d2.city, d2.region or d2.countryCode, lat, lon), mode = "ip" }, nil
+    end
+  end
+  return nil, err2 or err or "ip_fail"
 end
 
 function M.searchCity(ctx, q)
   q = tostring(q or ""):gsub("^%s+", ""):gsub("%s+$", "")
   if #q < 2 then return nil, "short" end
   local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
-  local d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=5&language=en&format=json")
+  local d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=5&language=en&format=json", true)
   if not d then return nil, err end
   local out = {}
   if type(d.results) == "table" then
@@ -74,14 +91,14 @@ function M.searchCity(ctx, q)
   return out, nil
 end
 
-function M.fetchForecast(ctx, cfg)
+function M.fetchForecast(ctx, cfg, bg)
   if not cfg.weather_lat or not cfg.weather_lon then return nil, "no_loc" end
   local days = math.max(1, math.min(14, math.floor(tonumber(cfg.weather_days) or 7)))
   local u = (cfg.weather_unit == "C") and "celsius" or "fahrenheit"
   local url = string.format(
     "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&forecast_days=%d&timezone=auto",
     tonumber(cfg.weather_lat), tonumber(cfg.weather_lon), u, days)
-  local d, err = getJson(ctx, url)
+  local d, err = getJson(ctx, url, not bg)
   if not d then return nil, err end
   local now = ctx.clock:now()
   local cur = type(d.current) == "table" and d.current or {}
@@ -129,7 +146,7 @@ function M.maybeAutoRefresh(ctx, cfg, hasWeather)
     due = (now.hour == 0 and c.fetched_date ~= today) or (not hasToday)
   end
   if not due then return false end
-  return M.fetchForecast(ctx, cfg) ~= nil
+  return M.fetchForecast(ctx, cfg, true) ~= nil
 end
 
 function M.resolveDisplay(c, now)
@@ -151,29 +168,30 @@ function M.resolveDisplay(c, now)
   }
 end
 
-function M.drawIcon(g, x, y, sz, code)
+function M.drawIcon(g, x, y, sz, code, ui)
+  local fg, bg = (ui and ui.fg) or "black", (ui and ui.bg) or "white"
   code = math.floor(tonumber(code) or 0)
   local cx, cy, r = math.floor(x + sz / 2), math.floor(y + sz / 2), math.max(5, math.floor(sz * 0.23))
   local function sun(sx, sy, sr)
-    g:circle(sx, sy, sr, { fill = false, thickness = 2 })
+    g:circle(sx, sy, sr, { fill = false, thickness = 2, color = fg })
     local r1, r2 = sr + 3, sr + math.max(5, math.floor(sz * 0.14))
     for i = 0, 7 do
       local a = i * math.pi / 4
       g:line(math.floor(sx + math.cos(a) * r1 + 0.5), math.floor(sy + math.sin(a) * r1 + 0.5),
-        math.floor(sx + math.cos(a) * r2 + 0.5), math.floor(sy + math.sin(a) * r2 + 0.5), { thickness = 2 })
+        math.floor(sx + math.cos(a) * r2 + 0.5), math.floor(sy + math.sin(a) * r2 + 0.5), { thickness = 2, color = fg })
     end
   end
   local function cloud(bx, by, bw, bh)
     local cr = math.max(5, math.floor(bh * 0.44))
     local ty = by + math.floor(bh * 0.36)
     local th = math.floor(bh * 0.64)
-    g:round_rect(bx, ty, bw, th, cr, { fill = true, color = "white" })
-    g:circle(bx + math.floor(bw * 0.35), by + math.floor(bh * 0.38), cr, { fill = true, color = "white" })
-    g:circle(bx + math.floor(bw * 0.64), by + math.floor(bh * 0.46), math.max(4, cr - 2), { fill = true, color = "white" })
-    g:circle(bx + math.floor(bw * 0.35), by + math.floor(bh * 0.38), cr, { thickness = 2 })
-    g:circle(bx + math.floor(bw * 0.64), by + math.floor(bh * 0.46), math.max(4, cr - 2), { thickness = 2 })
-    g:round_rect(bx, ty, bw, th, cr, { thickness = 2 })
-    g:rect(bx + 4, by + math.floor(bh * 0.42), bw - 8, math.floor(bh * 0.48), { fill = true, color = "white" })
+    g:round_rect(bx, ty, bw, th, cr, { fill = true, color = bg })
+    g:circle(bx + math.floor(bw * 0.35), by + math.floor(bh * 0.38), cr, { fill = true, color = bg })
+    g:circle(bx + math.floor(bw * 0.64), by + math.floor(bh * 0.46), math.max(4, cr - 2), { fill = true, color = bg })
+    g:circle(bx + math.floor(bw * 0.35), by + math.floor(bh * 0.38), cr, { thickness = 2, color = fg })
+    g:circle(bx + math.floor(bw * 0.64), by + math.floor(bh * 0.46), math.max(4, cr - 2), { thickness = 2, color = fg })
+    g:round_rect(bx, ty, bw, th, cr, { thickness = 2, color = fg })
+    g:rect(bx + 4, by + math.floor(bh * 0.42), bw - 8, math.floor(bh * 0.48), { fill = true, color = bg })
   end
   if code <= 1 then sun(cx, cy, r)
   elseif code == 2 then
@@ -184,21 +202,21 @@ function M.drawIcon(g, x, y, sz, code)
   elseif code == 45 or code == 48 then
     for i = 0, 3 do
       local p = (i % 2 == 0) and 4 or 10
-      g:line(x + p, y + math.floor(sz * (0.26 + i * 0.15)), x + sz - p, y + math.floor(sz * (0.26 + i * 0.15)), { thickness = 2 })
+      g:line(x + p, y + math.floor(sz * (0.26 + i * 0.15)), x + sz - p, y + math.floor(sz * (0.26 + i * 0.15)), { thickness = 2, color = fg })
     end
   elseif (code >= 71 and code <= 77) or code == 85 or code == 86 then
     cloud(x + math.floor(sz * 0.12), y + math.floor(sz * 0.10), math.floor(sz * 0.76), math.floor(sz * 0.46))
-    for i = 0, 2 do g:circle(x + math.floor(sz * (0.26 + i * 0.24)), y + math.floor(sz * 0.76), 2, { fill = true }) end
+    for i = 0, 2 do g:circle(x + math.floor(sz * (0.26 + i * 0.24)), y + math.floor(sz * 0.76), 2, { fill = true, color = fg }) end
   elseif code >= 95 then
     cloud(x + math.floor(sz * 0.12), y + math.floor(sz * 0.08), math.floor(sz * 0.76), math.floor(sz * 0.44))
     local bx, by = cx + 2, y + math.floor(sz * 0.54)
-    g:polyline({ { bx, by }, { bx - 6, by + 10 }, { bx + 2, by + 10 }, { bx - 4, by + 20 } }, { thickness = 2 })
+    g:polyline({ { bx, by }, { bx - 6, by + 10 }, { bx + 2, by + 10 }, { bx - 4, by + 20 } }, { thickness = 2, color = fg })
   else
     cloud(x + math.floor(sz * 0.12), y + math.floor(sz * 0.08), math.floor(sz * 0.76), math.floor(sz * 0.45))
     local ry = y + math.floor(sz * 0.62)
     for i = 0, 2 do
       local rx = x + math.floor(sz * (0.28 + i * 0.22))
-      g:line(rx, ry, rx - 3, ry + math.floor(sz * 0.22), { thickness = 2 })
+      g:line(rx, ry, rx - 3, ry + math.floor(sz * 0.22), { thickness = 2, color = fg })
     end
   end
 end
@@ -214,6 +232,7 @@ local function wdayOf(ds)
 end
 
 function M.drawCard(ctx, g, x, y, w, h, _, now, ui)
+  local fg = ui.fg or "black"
   local sm = (w < 260)
   local info = M.resolveDisplay(M.loadCache(ctx), now)
   local hdr = (info and not sm and #info.city > 0) and ui.clip(g, "WEATHER - " .. info.city, "small", w - 108, true) or "WEATHER"
@@ -221,40 +240,40 @@ function M.drawCard(ctx, g, x, y, w, h, _, now, ui)
   ui.card(g, x, y, w, h, hdr, badge)
   local ix, iy, iw, ih = x + 12, y + 34, w - 24, h - 42
   if not info then
-    g:text(ix, iy + 8, "Weather not set", { font = "medium", bold = true })
-    g:text_box(ix, iy + 34, iw, ih - 34, "Open Weather Setup to IP locate or pick a city.", { font = "small" })
+    g:text(ix, iy + 8, "Weather not set", { font = "medium", bold = true, color = fg })
+    g:text_box(ix, iy + 34, iw, ih - 34, "Open Weather Setup to IP locate or pick a city.", { font = "small", color = fg })
     return
   end
   local deg = "°" .. info.unit
   if sm then
-    M.drawIcon(g, ix, iy + 2, 42, info.code)
-    g:text(ix + 48, iy + 4, info.temp .. deg, { font = "large", bold = true })
-    g:text(ix + 48, iy + 30, ui.clip(g, info.label, "small", iw - 48, false), { font = "small" })
-    g:text(ix, iy + 56, ui.clip(g, string.format("H:%d° L:%d° %d%%", info.hi, info.lo, info.rain), "small", iw, false), { font = "small" })
-    if #info.city > 0 and ih >= 92 then g:text(ix, iy + 76, ui.clip(g, info.city, "small", iw, true), { font = "small", bold = true }) end
+    M.drawIcon(g, ix, iy + 2, 42, info.code, ui)
+    g:text(ix + 48, iy + 4, info.temp .. deg, { font = "large", bold = true, color = fg })
+    g:text(ix + 48, iy + 30, ui.clip(g, info.label, "small", iw - 48, false), { font = "small", color = fg })
+    g:text(ix, iy + 56, ui.clip(g, string.format("H:%d° L:%d° %d%%", info.hi, info.lo, info.rain), "small", iw, false), { font = "small", color = fg })
+    if #info.city > 0 and ih >= 92 then g:text(ix, iy + 76, ui.clip(g, info.city, "small", iw, true), { font = "small", bold = true, color = fg }) end
     if #info.upcoming > 0 and ih >= 116 then
       local nx = info.upcoming[1]
-      g:text(ix, iy + 96, ui.clip(g, string.format("%s %d°/%d° %d%%", wdayOf(nx.date), nx.hi, nx.lo, nx.rain), "small", iw, false), { font = "small" })
+      g:text(ix, iy + 96, ui.clip(g, string.format("%s %d°/%d° %d%%", wdayOf(nx.date), nx.hi, nx.lo, nx.rain), "small", iw, false), { font = "small", color = fg })
     end
     return
   end
   local isz = (ih >= 145) and 54 or 46
-  M.drawIcon(g, ix, iy + 2, isz, info.code)
+  M.drawIcon(g, ix, iy + 2, isz, info.code, ui)
   local tx = ix + isz + 14
-  g:text(tx, iy + 2, ui.clip(g, string.format("%d%s  %s", info.temp, deg, info.label), "large", iw - isz - 14, true), { font = "large", bold = true })
+  g:text(tx, iy + 2, ui.clip(g, string.format("%d%s  %s", info.temp, deg, info.label), "large", iw - isz - 14, true), { font = "large", bold = true, color = fg })
   local sub = string.format("H %d%s | L %d%s | Rain %d%%", info.hi, deg, info.lo, deg, info.rain)
   if info.humidity and info.humidity > 0 then sub = sub .. " | RH " .. info.humidity .. "%" end
-  g:text(tx, iy + 32, ui.clip(g, sub, "small", iw - isz - 14, false), { font = "small" })
+  g:text(tx, iy + 32, ui.clip(g, sub, "small", iw - isz - 14, false), { font = "small", color = fg })
   if #info.upcoming > 0 and ih >= 95 then
     local fy, n = iy + isz + 12, math.min(4, #info.upcoming)
     local cw = math.floor(iw / n)
-    g:line(ix, fy - 4, ix + iw, fy - 4, { thickness = 1 })
+    g:line(ix, fy - 4, ix + iw, fy - 4, { thickness = 1, color = fg })
     for i = 1, n do
       local d, cx = info.upcoming[i], ix + (i - 1) * cw
-      if i > 1 then g:line(cx - 4, fy, cx - 4, y + h - 10, { thickness = 1 }) end
-      g:text(cx + 2, fy + 2, wdayOf(d.date), { font = "small", bold = true })
-      g:text(cx + 2, fy + 20, string.format("%d°/%d°", d.hi, d.lo), { font = "medium", bold = true })
-      if ih >= 132 then g:text(cx + 2, fy + 44, d.rain .. "% rain", { font = "small" }) end
+      if i > 1 then g:line(cx - 4, fy, cx - 4, y + h - 10, { thickness = 1, color = fg }) end
+      g:text(cx + 2, fy + 2, wdayOf(d.date), { font = "small", bold = true, color = fg })
+      g:text(cx + 2, fy + 20, string.format("%d°/%d°", d.hi, d.lo), { font = "medium", bold = true, color = fg })
+      if ih >= 132 then g:text(cx + 2, fy + 44, d.rain .. "% rain", { font = "small", color = fg }) end
     end
   end
 end

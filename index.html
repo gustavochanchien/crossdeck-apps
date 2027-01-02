@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrossDeck Apps — Lua XTApp Catalog &amp; Downloads</title>
+  <meta name="description" content="Official MIT-licensed Lua 5.4 XTApp catalog for CrossDeck v1.2 e-reader firmware (Xteink X3, X4, X4 Pro). Filter, browse, and 1-click download ready-to-sideload app ZIPs." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-2: #f1f3f5;
+      --border: #e2e6ea;
+      --border-strong: #cbd2d9;
+      --text: #111317;
+      --muted: #525866;
+      --accent: #3d6b56;
+      --accent-hover: #2f5544;
+      --accent-soft: rgba(61, 107, 86, 0.11);
+      --tag-port-bg: #eef2ff;
+      --tag-port-fg: #34459c;
+      --tag-lock-bg: #fef3c7;
+      --tag-lock-fg: #8a5308;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #07080a;
+        --surface: #0d0f13;
+        --surface-2: #14171e;
+        --border: #1e232d;
+        --border-strong: #2e3545;
+        --text: #f1f3f5;
+        --muted: #9aa2b1;
+        --accent: #529475;
+        --accent-hover: #63aa88;
+        --accent-soft: rgba(82, 148, 117, 0.16);
+        --tag-port-bg: rgba(99, 128, 255, 0.15);
+        --tag-port-fg: #a8bcff;
+        --tag-lock-bg: rgba(245, 179, 66, 0.16);
+        --tag-lock-fg: #f6c76d;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #07080a;
+      --surface: #0d0f13;
+      --surface-2: #14171e;
+      --border: #1e232d;
+      --border-strong: #2e3545;
+      --text: #f1f3f5;
+      --muted: #9aa2b1;
+      --accent: #529475;
+      --accent-hover: #63aa88;
+      --accent-soft: rgba(82, 148, 117, 0.16);
+      --tag-port-bg: rgba(99, 128, 255, 0.15);
+      --tag-port-fg: #a8bcff;
+      --tag-lock-bg: rgba(245, 179, 66, 0.16);
+      --tag-lock-fg: #f6c76d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); }
+
+    .hero {
+      padding: 40px 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .hero p.lead {
+      margin: 0 0 20px;
+      max-width: 68ch;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-2); text-decoration: none; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 0 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+    .search-input {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-family: var(--mono);
+    }
+
+    .notice-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .notice-banner.visible { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 14px;
+      padding-bottom: 34px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #111317;
+    }
+    .app-icon img {
+      width: 32px;
+      height: 32px;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .card-title-wrap { min-width: 0; flex: 1; }
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .card-ver {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .card-id {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+    .badge-cd { background: var(--accent-soft); color: var(--accent); }
+    .badge-port { background: var(--tag-port-bg); color: var(--tag-port-fg); }
+    .badge-cat { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+    .badge-lock { background: var(--tag-lock-bg); color: var(--tag-lock-fg); }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .card-controls {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+    .card-controls strong { color: var(--text); font-weight: 600; }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .card-actions .btn {
+      flex: 1;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    section.guide-band {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .guide-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      letter-spacing: -0.015em;
+    }
+    .guide-card p, .guide-card li {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .guide-card ol, .guide-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    .guide-card li + li { margin-top: 5px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 36px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner { flex-wrap: wrap; }
+      .hero { padding: 26px 0 18px; }
+      .search-box { max-width: none; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">CD</span>
+        <span>CrossDeck Apps</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#catalog">Catalog</a>
+        <a class="nav-link" href="#install">Install</a>
+        <a class="nav-link" href="#build">Build</a>
+        <a class="nav-link" href="https://github.com/gustavochanchien/crossdeck-apps/blob/main/DEVELOPING.md" target="_blank" rel="noopener">Docs</a>
+        <a class="nav-link" href="https://gustavochanchien.github.io/CrossDeck/" target="_blank" rel="noopener">Web Flasher</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">MIT Licensed &bull; Lua 5.4 XTApps &bull; Keypress + Touch</div>
+      <h1>Official CrossDeck v1.2 App Catalog</h1>
+      <p class="lead">
+        Lightweight Lua apps, games, utilities, and live lockscreens for CrossDeck e-ink firmware
+        (Xteink X3, X4, X4 Pro &amp; ESP32-S3). Install in one click from your reader's Store, or
+        download any single-app ZIP below and extract it straight into <code>/xtapps/</code> on your microSD card.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/gustavochanchien/crossdeck-apps/archive/refs/heads/main.zip">
+          Download All Apps (Repo ZIP)
+        </a>
+        <a class="btn" href="https://gustavochanchien.github.io/CrossDeck/" target="_blank" rel="noopener">
+          Open Web Flasher &amp; Studio
+        </a>
+        <a class="btn" href="https://github.com/gustavochanchien/crossdeck-apps" target="_blank" rel="noopener">
+          View on GitHub
+        </a>
+      </div>
+    </section>
+
+    <section id="catalog" aria-label="App Catalog">
+      <div class="controls-bar">
+        <div class="pills" role="tablist" aria-label="Filter apps">
+          <button class="pill active" type="button" data-filter="all">All</button>
+          <button class="pill" type="button" data-filter="crossdeck">CrossDeck</button>
+          <button class="pill" type="button" data-filter="x3port">X3 PORT</button>
+          <button class="pill" type="button" data-filter="lockscreen">Lockscreen</button>
+          <button class="pill" type="button" data-filter="games">Games</button>
+          <button class="pill" type="button" data-filter="tools">Tools</button>
+        </div>
+        <div class="search-box">
+          <input id="search-input" class="search-input" type="search" placeholder="Search apps by name or ID..." aria-label="Search apps" />
+        </div>
+      </div>
+
+      <div id="catalog-notice" class="notice-banner" role="status"></div>
+      <div class="meta-strip">
+        <span id="result-count">Loading catalog...</span>
+        <span>SD target: <code>/xtapps/&lt;app_id&gt;/</code></span>
+      </div>
+
+      <div id="app-grid" class="grid"></div>
+    </section>
+
+    <section id="install" class="guide-band" aria-label="Install and Contribute">
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h2>1. Install on X3 / X4</h2>
+          <ol>
+            <li><strong>On-device Store (Wi-Fi):</strong> Open <strong>Apps &rarr; Store &rarr; CrossDeck Apps</strong> on your reader and press <strong>OK</strong> for 1-click install.</li>
+            <li><strong>Offline SD Sideload:</strong> Click <strong>Download App ZIP</strong> on any card above, extract the folder into <code>/xtapps/</code> on your microSD card (so <code>/xtapps/&lt;id&gt;/manifest.json</code> exists), or upload over USB-C in <a href="https://gustavochanchien.github.io/CrossDeck/" target="_blank" rel="noopener">Web Studio</a>.</li>
+            <li><strong>Live Lockscreens:</strong> Enable any Lockscreen app inside its UI or in CrossDeck Settings to schedule hourly / 3h / 6h / midnight wakes.</li>
+          </ol>
+        </article>
+
+        <article id="build" class="guide-card">
+          <h2>2. Build Your Own App</h2>
+          <p>Create a folder with <code>manifest.json</code>, <code>index.lua</code>, a 32&times;32 <code>favicon.ico</code>, and optional <code>lockscreen.lua</code>:</p>
+          <ul>
+            <li>Implement <code>on_load(ctx)</code>, <code>on_draw(ctx, g)</code>, <code>on_input(ctx, ev)</code>, and <code>on_leave(ctx)</code>.</li>
+            <li>Handle <code>ev.type == "key"</code> (<code>up</code>/<code>down</code>/<code>left</code>/<code>right</code>/<code>ok</code>/<code>back</code>) with <code>phase == "up"</code> for Back.</li>
+            <li>Use lazy <code>lib/*.lua</code> + <code>ctx:unload()</code> to stay nimble inside ESP32-C3 SRAM.</li>
+          </ul>
+          <p style="margin-top:10px;"><a href="https://github.com/gustavochanchien/crossdeck-apps/blob/main/DEVELOPING.md" target="_blank" rel="noopener">Read DEVELOPING.md &rarr;</a></p>
+        </article>
+
+        <article class="guide-card">
+          <h2>3. Submit to the Store</h2>
+          <ol>
+            <li>Open a PR to <a href="https://github.com/gustavochanchien/crossdeck-apps" target="_blank" rel="noopener">crossdeck-apps</a> with <code>apps/&lt;id&gt;/</code>, a <code>catalog.json</code> entry, and MIT license confirmation.</li>
+            <li>Register your package spec in CrossDeck's <code>src/apps/UnifiedStore.cpp</code> (or ask maintainers to add it in the next release).</li>
+            <li>Test keypress controls and peak heap via <code>XtAppRuntimeTest</code> and <code>ctx.perf:info()</code>.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        MIT License &bull; Copyright &copy; 2026&ndash;2027 CrossDeck Contributors &bull;
+        <code>X3 PORT</code> apps adapted from
+        <a href="https://github.com/omer-faruq-xteink/touch-licorice-apps" target="_blank" rel="noopener">touch-licorice-apps</a> (MIT).
+      </div>
+      <div>
+        <a href="https://github.com/gustavochanchien/CrossDeck" target="_blank" rel="noopener">CrossDeck Firmware</a> &bull;
+        <a href="https://github.com/gustavochanchien/crossdeck-apps/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> &bull;
+        <a href="https://github.com/gustavochanchien/crossdeck-apps/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const REPO_TREE_BASE = "https://github.com/gustavochanchien/crossdeck-apps/tree/main/apps/";
+      const RAW_APPS_BASE = "https://raw.githubusercontent.com/gustavochanchien/crossdeck-apps/main/apps/";
+
+      const CONTROLS_MAP = {
+        lockstudio: "Up/Down move, OK select, Back return/exit",
+        magic8ball: "Shake or OK/Right/Down to ask, Left/Up reset",
+        battleship: "Arrows aim 8x8 radar, OK fire, Down for action bar",
+        tictactoe: "Arrows move 3x3 grid, OK place X/O, Down for mode/new",
+        mastermind: "Left/Right pick slot, Up/Down cycle A-F, OK submit",
+        chessplay: "Arrows move cursor, OK select/move, Back deselect",
+        calculator: "Arrows navigate scientific keypad, OK press key",
+        dailyquotes: "Up/Down browse quotes, Left/Right toolbar, OK activate",
+        qrwallet: "Up/Down select card, OK view QR, Left/Right toolbar",
+        wordclock: "Left/Right focus button, Up/Down language, OK activate",
+        litclock: "Up/Down cycle quotes, Left/Right toolbar, OK activate",
+        weather: "Left/Right toolbar, Up/Down pick city, OK activate",
+        notes: "Left/Right toolbar, Down to canvas, OK add text/QR",
+        tasks: "Up/Down select row, OK open/tick, Right menu, Down toolbar",
+        xkcd: "Left/Right prev/next (or pan), Up star, Down/OK toolbar",
+        sudoku: "Arrows move grid, OK pick 1-9, Down/Back switch zones",
+        chess: "Arrows move cursor, OK select/move, Down at bottom menu",
+        game2048: "Arrows slide tiles in 4 directions, OK confirm new game",
+        minesweeper: "Arrows move cursor, OK open/flag, Down at bottom bar",
+        lightsout: "Arrows move 5x5 cursor, OK toggle, Down at bottom bar",
+        slidepuzzle: "Arrows slide tiles, OK opens New/Size/Stats/Settings",
+        pocketai: "Up/Down browse prompts & vault hits, OK generate, Back exit"
+      };
+
+      const FALLBACK_CATALOG = {
+        base_url: RAW_APPS_BASE,
+        apps: [
+          { id: "lockstudio", title: "Lockscreen Studio", description: "Custom lockscreen builder: Weather, Reading Stats, Charge Graph, Wi-Fi, QR, HD Moon, Photo & Notes.", version: "1.0.0", author: "CrossDeck", category: "Lockscreen", lockscreen: true, files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua", "lib/cfg.lua", "lib/weather.lua", "lib/w_reading.lua", "lib/w_sys.lua", "lib/widgets.lua"] },
+          { id: "magic8ball", title: "Magic 8-Ball", description: "Shake your e-reader or press Select to ask fate — classic 20-answer Magic 8-Ball.", version: "1.0.0", author: "CrossDeck", category: "Games", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "battleship", title: "Battleship", description: "8x8 naval battle vs Hunt & Target AI with enemy radar and fleet status.", version: "1.0.0", author: "CrossDeck", category: "Games", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "tictactoe", title: "Tic-Tac-Toe", description: "Classic 3x3 Tic-Tac-Toe with Unbeatable Minimax AI, Casual AI, or 2-Player mode.", version: "1.0.0", author: "CrossDeck", category: "Games", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "mastermind", title: "Mastermind", description: "Classic 4-slot codebreaker with 6 symbols, 10 guesses, and exact/misplaced peg feedback.", version: "1.0.0", author: "CrossDeck", category: "Games", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "chessplay", title: "Chess vs AI", description: "Full Chess game against AI or 2-Player pass-and-play with legal move dots, undo and saved games.", version: "1.0.0", author: "CrossDeck", category: "Games", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "calculator", title: "Calculator", description: "Scientific expression calculator with keypad, trig, powers, sqrt, ln, ANS and history.", version: "1.0.0", author: "CrossDeck", category: "Tools", lockscreen: false, files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "dailyquotes", title: "Daily Quotes", description: "Timeless literary & philosophical quotes with daily rotation, custom quotes, favourites and live lockscreen.", version: "1.0.0", author: "CrossDeck", category: "Lockscreen", lockscreen: true, files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "qrwallet", title: "QR Wallet", description: "Save, pin and display scannable QR codes (links, Wi-Fi, contacts) with optional lockscreen card.", version: "1.0.0", author: "CrossDeck", category: "Lockscreen", lockscreen: true, files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "wordclock", title: "Word Clock", description: "Typographic word clock (EN/TR/DE) & live lockscreen with native keypress controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "litclock", title: "Literary Clock", description: "Book quotes for every minute of the day & live lockscreen with native keypress controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"].concat(Array.from({ length: 24 }, function (_, h) { return "data/h" + String(h).padStart(2, "0") + ".txt"; })) },
+          { id: "weather", title: "Weather", description: "Open-Meteo hourly & 4-day forecast + live lockscreen with native keypress controls.", version: "1.2.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "notes", title: "Notes", description: "8-page typed notes, QR codes, drawing & live lockscreen with native keypress controls.", version: "1.2.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "tasks", title: "Tasks", description: "Checklists, repeating tasks, Todoist/Google/TickTick sync & lockscreen with native keypress controls.", version: "1.6.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua", "lib/remote.lua"] },
+          { id: "xkcd", title: "xkcd", description: "Daily xkcd comic viewer, offline cache, favourites & sleep screen with native keypress controls.", version: "1.3.0", author: "CrossDeck X3 PORT", category: "Lockscreen", lockscreen: true, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "lockscreen.lua"] },
+          { id: "sudoku", title: "Sudoku", description: "9x9 Sudoku with 2400 puzzles in 4 difficulties and native keypress controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "data/easy.txt", "data/medium.txt", "data/hard.txt", "data/diabolical.txt"] },
+          { id: "chess", title: "Chess Puzzles", description: "2400 Lichess tactics & mate puzzles across 6 tiers with native keypress controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "data/mate1.txt", "data/mate2.txt", "data/easy.txt", "data/medium.txt", "data/hard.txt", "data/expert.txt"] },
+          { id: "game2048", title: "2048", description: "Classic 4x4 sliding-tile puzzle with native 4-way keypress & swipe controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "minesweeper", title: "Minesweeper", description: "Logic-solvable Minesweeper in 3 sizes with native keypress controls, flags, hint & undo.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "lightsout", title: "Lights Out", description: "5x5 toggle grid puzzle with optimal solver hint, undo & native keypress controls.", version: "1.1.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "slidepuzzle", title: "Slide Puzzle", description: "3x3 to 7x7 sliding-tile puzzle with records and native keypress controls.", version: "1.4.0", author: "CrossDeck X3 PORT", category: "Games", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua"] },
+          { id: "pocketai", title: "PocketAI", description: "Offline TinyTools-2 on-device LLM & 0-byte BM25+ Atlas vault search with native X3 keypress controls.", version: "1.0.0", author: "CrossDeck", category: "Tools", lockscreen: false, badge: "X3 PORT", files: ["manifest.json", "favicon.ico", "index.lua", "data/prompts.txt", "data/notes/xteink_x3_setup.md", "data/notes/reading_workflow.md", "data/notes/project_meridian.txt"] }
+        ]
+      };
+
+      // --- Pure-JS CRC32 + STORE ZIP Builder (zero dependencies) ---
+      const CRC_TABLE = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        CRC_TABLE[i] = c >>> 0;
+      }
+
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        }
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (let i = 0; i < entries.length; i++) {
+          const nameBytes = enc.encode(entries[i].name);
+          const data = entries[i].data;
+          const crc = crc32(data);
+          const len = data.length;
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const ldv = new DataView(lh.buffer);
+          ldv.setUint32(0, 0x04034b50, true);
+          ldv.setUint16(4, 20, true);
+          ldv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+          ldv.setUint16(8, 0, true);      // STORE (no compression)
+          ldv.setUint32(14, crc, true);
+          ldv.setUint32(18, len, true);
+          ldv.setUint32(22, len, true);
+          ldv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
+          localParts.push(lh, data);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(ch.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, len, true);
+          cdv.setUint32(24, len, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + len;
+        }
+
+        let centralSize = 0;
+        for (let i = 0; i < centralParts.length; i++) centralSize += centralParts[i].length;
+
+        const eocd = new Uint8Array(22);
+        const edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(8, entries.length, true);
+        edv.setUint16(10, entries.length, true);
+        edv.setUint32(12, centralSize, true);
+        edv.setUint32(16, offset, true);
+
+        return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+      }
+
+      // --- State & DOM ---
+      let allApps = [];
+      let catalogBaseUrl = RAW_APPS_BASE;
+      let useRemoteFetch = window.location.protocol === "file:";
+      let activeFilter = "all";
+      let searchQuery = "";
+
+      const gridEl = document.getElementById("app-grid");
+      const countEl = document.getElementById("result-count");
+      const noticeEl = document.getElementById("catalog-notice");
+      const searchEl = document.getElementById("search-input");
+      const pills = document.querySelectorAll(".pill");
+      const themeBtn = document.getElementById("theme-toggle");
+
+      function showNotice(msg) {
+        noticeEl.textContent = msg;
+        noticeEl.classList.toggle("visible", Boolean(msg));
+      }
+
+      function isX3Port(app) {
+        return String(app.badge || "").toUpperCase() === "X3 PORT";
+      }
+
+      function matchesFilter(app) {
+        const cat = String(app.category || "").toLowerCase();
+        if (activeFilter === "crossdeck" && isX3Port(app)) return false;
+        if (activeFilter === "x3port" && !isX3Port(app)) return false;
+        if (activeFilter === "lockscreen" && !app.lockscreen && cat !== "lockscreen") return false;
+        if (activeFilter === "games" && cat !== "games") return false;
+        if (activeFilter === "tools" && cat !== "tools") return false;
+
+        if (searchQuery) {
+          const hay = (app.title + " " + app.id + " " + app.description + " " + (app.category || "") + " " + (app.badge || "")).toLowerCase();
+          if (hay.indexOf(searchQuery) === -1) return false;
+        }
+        return true;
+      }
+
+      function createBadge(text, cls) {
+        const span = document.createElement("span");
+        span.className = "badge " + cls;
+        span.textContent = text;
+        return span;
+      }
+
+      async function fetchAppFileBytes(appId, relPath) {
+        const urls = useRemoteFetch
+          ? [catalogBaseUrl + appId + "/" + relPath]
+          : ["./apps/" + appId + "/" + relPath, catalogBaseUrl + appId + "/" + relPath];
+
+        let lastErr = "Download failed";
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            const res = await fetch(urls[i]);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              return new Uint8Array(buf);
+            }
+            lastErr = "HTTP " + res.status;
+          } catch (err) {
+            lastErr = err && err.message ? err.message : "Network error";
+          }
+        }
+        throw new Error(relPath + ": " + lastErr);
+      }
+
+      async function downloadAppZip(app, btn) {
+        const files = Array.isArray(app.files) && app.files.length > 0
+          ? app.files
+          : ["manifest.json", "index.lua"];
+        const originalText = btn.textContent;
+        btn.disabled = true;
+
+        try {
+          const entries = [];
+          for (let i = 0; i < files.length; i++) {
+            btn.textContent = "Fetching " + (i + 1) + "/" + files.length + "...";
+            const bytes = await fetchAppFileBytes(app.id, files[i]);
+            entries.push({ name: app.id + "/" + files[i], data: bytes });
+          }
+
+          btn.textContent = "Packaging ZIP...";
+          const blob = buildZipBlob(entries);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = app.id + ".zip";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+
+          btn.textContent = "Downloaded!";
+          setTimeout(function () {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }, 1800);
+        } catch (err) {
+          btn.textContent = "Failed — Retry";
+          btn.disabled = false;
+          showNotice("Could not bundle " + app.id + ".zip (" + (err.message || "fetch error") + "). Use Browse Files or Repo ZIP instead.");
+        }
+      }
+
+      function renderApps() {
+        const filtered = allApps.filter(matchesFilter);
+        countEl.textContent = filtered.length + " of " + allApps.length + " apps shown";
+        gridEl.textContent = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No apps match that filter or search query.";
+          gridEl.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < filtered.length; i++) {
+          const app = filtered[i];
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const head = document.createElement("div");
+          head.className = "card-head";
+
+          const iconWrap = document.createElement("div");
+          iconWrap.className = "app-icon";
+          const img = document.createElement("img");
+          img.src = "./apps/" + app.id + "/favicon.ico";
+          img.alt = "";
+          img.loading = "lazy";
+          img.onerror = function () {
+            iconWrap.textContent = String(app.title || app.id).slice(0, 2).toUpperCase();
+          };
+          iconWrap.appendChild(img);
+
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "card-title-wrap";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "card-title-row";
+          const h3 = document.createElement("h3");
+          h3.className = "card-title";
+          h3.textContent = app.title || app.id;
+          const ver = document.createElement("span");
+          ver.className = "card-ver";
+          ver.textContent = "v" + (app.version || "1.0.0");
+          titleRow.appendChild(h3);
+          titleRow.appendChild(ver);
+
+          const idLine = document.createElement("div");
+          idLine.className = "card-id";
+          const fileCount = Array.isArray(app.files) ? app.files.length : 0;
+          idLine.textContent = "/xtapps/" + app.id + "/  ·  " + fileCount + " file" + (fileCount === 1 ? "" : "s");
+
+          titleWrap.appendChild(titleRow);
+          titleWrap.appendChild(idLine);
+          head.appendChild(iconWrap);
+          head.appendChild(titleWrap);
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+          badges.appendChild(isX3Port(app) ? createBadge("X3 PORT", "badge-port") : createBadge("CrossDeck", "badge-cd"));
+          if (app.category) badges.appendChild(createBadge(app.category, "badge-cat"));
+          if (app.lockscreen) badges.appendChild(createBadge("Lockscreen", "badge-lock"));
+
+          const desc = document.createElement("p");
+          desc.className = "card-desc";
+          desc.textContent = app.description || "";
+
+          const ctrl = document.createElement("p");
+          ctrl.className = "card-controls";
+          const ctrlStrong = document.createElement("strong");
+          ctrlStrong.textContent = "Controls: ";
+          ctrl.appendChild(ctrlStrong);
+          ctrl.appendChild(document.createTextNode(CONTROLS_MAP[app.id] || "Arrows navigate, OK select, Back return/exit"));
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn btn-primary";
+          dlBtn.textContent = "Download App ZIP";
+          dlBtn.addEventListener("click", function () { downloadAppZip(app, dlBtn); });
+
+          const browseLink = document.createElement("a");
+          browseLink.className = "btn";
+          browseLink.href = REPO_TREE_BASE + encodeURIComponent(app.id);
+          browseLink.target = "_blank";
+          browseLink.rel = "noopener";
+          browseLink.textContent = "Browse Files";
+
+          actions.appendChild(dlBtn);
+          actions.appendChild(browseLink);
+
+          card.appendChild(head);
+          card.appendChild(badges);
+          card.appendChild(desc);
+          card.appendChild(ctrl);
+          card.appendChild(actions);
+          frag.appendChild(card);
+        }
+
+        gridEl.appendChild(frag);
+      }
+
+      async function loadCatalog() {
+        try {
+          const res = await fetch("./catalog.json", { cache: "no-cache" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && Array.isArray(data.apps) && data.apps.length > 0) {
+            allApps = data.apps;
+            if (typeof data.base_url === "string" && data.base_url.endsWith("/")) {
+              catalogBaseUrl = data.base_url;
+            }
+            useRemoteFetch = false;
+            renderApps();
+            return;
+          }
+          throw new Error("Empty catalog");
+        } catch (_err) {
+          allApps = FALLBACK_CATALOG.apps;
+          catalogBaseUrl = FALLBACK_CATALOG.base_url;
+          useRemoteFetch = true;
+          if (window.location.protocol === "file:") {
+            showNotice("Opened via file:// — showing embedded catalog snapshot. Single-app ZIP downloads will fetch live files from GitHub.");
+          } else {
+            showNotice("Loaded embedded catalog fallback (could not fetch ./catalog.json).");
+          }
+          renderApps();
+        }
+      }
+
+      // Filter pill events
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          pills.forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          activeFilter = pill.getAttribute("data-filter") || "all";
+          renderApps();
+        });
+      });
+
+      // Search input event
+      searchEl.addEventListener("input", function () {
+        searchQuery = searchEl.value.trim().toLowerCase();
+        renderApps();
+      });
+
+      // Theme toggle
+      function applyTheme(theme) {
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.setAttribute("data-theme", theme);
+          themeBtn.textContent = theme === "dark" ? "Light" : "Dark";
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          themeBtn.textContent = "Theme";
+        }
+      }
+
+      try {
+        const savedTheme = localStorage.getItem("cd-apps-theme");
+        if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme);
+      } catch (_e) {}
+
+      themeBtn.addEventListener("click", function () {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+        applyTheme(next);
+        try { localStorage.setItem("cd-apps-theme", next); } catch (_e) {}
+      });
+
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

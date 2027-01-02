@@ -1,417 +1,143 @@
--- built by bundle.py from src/grids.lua, src/clock.lua and src/app.lua: edit those, not this file
-
--- built by make_grids.py: edit that, not this file
-
+local W, H, BTN_Y, BTN_H = 480, 800, 736, 50
+local LANGS = { 'en', 'tr', 'de' }
+local LNAMES = { en = 'English', tr = 'Türkçe', de = 'Deutsch' }
 local GRIDS = {
   en = {
-    rows = {
-      { 'I', 'T', 'L', 'I', 'S', 'A', 'S', 'A', 'M', 'P', 'M' },
-      { 'A', 'C', 'Q', 'U', 'A', 'R', 'T', 'E', 'R', 'D', 'C' },
-      { 'T', 'W', 'E', 'N', 'T', 'Y', 'F', 'I', 'V', 'E', 'X' },
-      { 'H', 'A', 'L', 'F', 'S', 'T', 'E', 'N', 'F', 'T', 'O' },
-      { 'P', 'A', 'S', 'T', 'E', 'R', 'U', 'N', 'I', 'N', 'E' },
-      { 'O', 'N', 'E', 'S', 'I', 'X', 'T', 'H', 'R', 'E', 'E' },
-      { 'F', 'O', 'U', 'R', 'F', 'I', 'V', 'E', 'T', 'W', 'O' },
-      { 'E', 'I', 'G', 'H', 'T', 'E', 'L', 'E', 'V', 'E', 'N' },
-      { 'S', 'E', 'V', 'E', 'N', 'T', 'W', 'E', 'L', 'V', 'E' },
-      { 'T', 'E', 'N', 'S', 'E', 'O', 'C', 'L', 'O', 'C', 'K' },
-    },
-    words = {
-      ['IT'] = { 1, 1, 2 },
-      ['IS'] = { 1, 4, 2 },
-      ['A'] = { 2, 1, 1 },
-      ['QUARTER'] = { 2, 3, 7 },
-      ['TWENTY'] = { 3, 1, 6 },
-      ['FIVE_M'] = { 3, 7, 4 },
-      ['HALF'] = { 4, 1, 4 },
-      ['TEN_M'] = { 4, 6, 3 },
-      ['TO'] = { 4, 10, 2 },
-      ['PAST'] = { 5, 1, 4 },
-      ['9'] = { 5, 8, 4 },
-      ['1'] = { 6, 1, 3 },
-      ['6'] = { 6, 4, 3 },
-      ['3'] = { 6, 7, 5 },
-      ['4'] = { 7, 1, 4 },
-      ['5'] = { 7, 5, 4 },
-      ['2'] = { 7, 9, 3 },
-      ['8'] = { 8, 1, 5 },
-      ['11'] = { 8, 6, 6 },
-      ['7'] = { 9, 1, 5 },
-      ['12'] = { 9, 6, 6 },
-      ['10'] = { 10, 1, 3 },
-      ['OCLOCK'] = { 10, 6, 6 },
-    },
+    rows = { 'ITLISASAMPM', 'ACQUARTERDC', 'TWENTYFIVEX', 'HALFSTENFTO', 'PASTERUNINE', 'ONESIXTHREE', 'FOURFIVETWO', 'EIGHTELEVEN', 'SEVENTWELVE', 'TENSEOCLOCK' },
+    words = { IT = 112, IS = 142, A = 211, QUARTER = 237, TWENTY = 316, FIVE_M = 374, HALF = 414, TEN_M = 463, TO = 4102, PAST = 514, ['9'] = 584, ['1'] = 613, ['6'] = 643, ['3'] = 675, ['4'] = 714, ['5'] = 754, ['2'] = 793, ['8'] = 815, ['11'] = 866, ['7'] = 915, ['12'] = 966, ['10'] = 1013, OCLOCK = 1066 },
   },
   de = {
-    rows = {
-      { 'E', 'S', 'K', 'I', 'S', 'T', 'A', 'F', 'Ü', 'N', 'F' },
-      { 'Z', 'E', 'H', 'N', 'Z', 'W', 'A', 'N', 'Z', 'I', 'G' },
-      { 'D', 'R', 'E', 'I', 'V', 'I', 'E', 'R', 'T', 'E', 'L' },
-      { 'V', 'O', 'R', 'F', 'U', 'N', 'K', 'N', 'A', 'C', 'H' },
-      { 'H', 'A', 'L', 'B', 'A', 'E', 'L', 'F', 'Ü', 'N', 'F' },
-      { 'E', 'I', 'N', 'S', 'X', 'A', 'M', 'Z', 'W', 'E', 'I' },
-      { 'D', 'R', 'E', 'I', 'P', 'M', 'J', 'V', 'I', 'E', 'R' },
-      { 'S', 'E', 'C', 'H', 'S', 'N', 'L', 'A', 'C', 'H', 'T' },
-      { 'S', 'I', 'E', 'B', 'E', 'N', 'Z', 'W', 'Ö', 'L', 'F' },
-      { 'Z', 'E', 'H', 'N', 'E', 'U', 'N', 'K', 'U', 'H', 'R' },
-    },
-    words = {
-      ['ES'] = { 1, 1, 2 },
-      ['IST'] = { 1, 4, 3 },
-      ['FÜNF_M'] = { 1, 8, 4 },
-      ['ZEHN_M'] = { 2, 1, 4 },
-      ['ZWANZIG'] = { 2, 5, 7 },
-      ['VIERTEL'] = { 3, 5, 7 },
-      ['VOR'] = { 4, 1, 3 },
-      ['NACH'] = { 4, 8, 4 },
-      ['HALB'] = { 5, 1, 4 },
-      ['11'] = { 5, 6, 3 },
-      ['5'] = { 5, 8, 4 },
-      ['1'] = { 6, 1, 4 },
-      ['EIN'] = { 6, 1, 3 },
-      ['2'] = { 6, 8, 4 },
-      ['3'] = { 7, 1, 4 },
-      ['4'] = { 7, 8, 4 },
-      ['6'] = { 8, 1, 5 },
-      ['8'] = { 8, 8, 4 },
-      ['7'] = { 9, 1, 6 },
-      ['12'] = { 9, 7, 5 },
-      ['10'] = { 10, 1, 4 },
-      ['9'] = { 10, 4, 4 },
-      ['UHR'] = { 10, 9, 3 },
-    },
+    rows = { 'ESKISTAFÜNF', 'ZEHNZWANZIG', 'DREIVIERTEL', 'VORFUNKNACH', 'HALBAELFÜNF', 'EINSXAMZWEI', 'DREIPMJVIER', 'SECHSNLACHT', 'SIEBENZWÖLF', 'ZEHNEUNKUHR' },
+    words = { ES = 112, IST = 143, ['FÜNF_M'] = 184, ZEHN_M = 214, ZWANZIG = 257, VIERTEL = 357, VOR = 413, NACH = 484, HALB = 514, ['11'] = 563, ['5'] = 584, ['1'] = 614, EIN = 613, ['2'] = 684, ['3'] = 714, ['4'] = 784, ['6'] = 815, ['8'] = 884, ['7'] = 916, ['12'] = 975, ['10'] = 1014, ['9'] = 1044, UHR = 1093 },
   },
   tr = {
-    rows = {
-      { 'S', 'A', 'A', 'T', 'S', 'O', 'N', 'U', 'E', 'O', 'N', 'A' },
-      { 'B', 'İ', 'R', 'İ', 'Z', 'B', 'İ', 'R', 'E', 'T', 'N', 'A' },
-      { 'İ', 'K', 'İ', 'Y', 'İ', 'A', 'İ', 'K', 'İ', 'Y', 'E', 'U' },
-      { 'Ü', 'Ç', 'Ü', 'K', 'Ü', 'Ç', 'E', 'S', 'D', 'Ö', 'R', 'T' },
-      { 'D', 'Ö', 'R', 'D', 'Ü', 'H', 'D', 'Ö', 'R', 'D', 'E', 'E' },
-      { 'B', 'E', 'Ş', 'İ', 'R', 'B', 'E', 'Ş', 'E', 'L', 'M', 'R' },
-      { 'A', 'L', 'T', 'I', 'Y', 'I', 'A', 'L', 'T', 'I', 'Y', 'A' },
-      { 'Y', 'E', 'D', 'İ', 'Y', 'İ', 'Y', 'E', 'D', 'İ', 'Y', 'E' },
-      { 'S', 'E', 'K', 'İ', 'Z', 'İ', 'S', 'E', 'K', 'İ', 'Z', 'E' },
-      { 'D', 'O', 'K', 'U', 'Z', 'U', 'D', 'O', 'K', 'U', 'Z', 'A' },
-      { 'Y', 'A', 'R', 'I', 'M', 'R', 'B', 'U', 'Ç', 'U', 'K', 'M' },
-      { 'Y', 'İ', 'R', 'M', 'İ', 'U', 'B', 'E', 'Ş', 'M', 'O', 'N' },
-      { 'Ç', 'E', 'Y', 'R', 'E', 'K', 'K', 'L', 'M', 'R', 'S', 'T' },
-      { 'G', 'E', 'Ç', 'İ', 'Y', 'O', 'R', 'M', 'V', 'A', 'R', 'T' },
-    },
-    words = {
-      ['SAAT'] = { 1, 1, 4 },
-      ['ONU'] = { 1, 6, 3 },
-      ['ONA'] = { 1, 10, 3 },
-      ['BİRİ'] = { 2, 1, 4 },
-      ['BİRE'] = { 2, 6, 4 },
-      ['İKİYİ'] = { 3, 1, 5 },
-      ['İKİYE'] = { 3, 7, 5 },
-      ['ÜÇÜ'] = { 4, 1, 3 },
-      ['ÜÇE'] = { 4, 5, 3 },
-      ['DÖRT'] = { 4, 9, 4 },
-      ['DÖRDÜ'] = { 5, 1, 5 },
-      ['DÖRDE'] = { 5, 7, 5 },
-      ['BEŞİ'] = { 6, 1, 4 },
-      ['BEŞE'] = { 6, 6, 4 },
-      ['ALTIYI'] = { 7, 1, 6 },
-      ['ALTIYA'] = { 7, 7, 6 },
-      ['YEDİYİ'] = { 8, 1, 6 },
-      ['YEDİYE'] = { 8, 7, 6 },
-      ['SEKİZİ'] = { 9, 1, 6 },
-      ['SEKİZE'] = { 9, 7, 6 },
-      ['DOKUZU'] = { 10, 1, 6 },
-      ['DOKUZA'] = { 10, 7, 6 },
-      ['YARIM'] = { 11, 1, 5 },
-      ['BUÇUK'] = { 11, 7, 5 },
-      ['YİRMİ'] = { 12, 1, 5 },
-      ['BEŞ'] = { 12, 7, 3 },
-      ['ON'] = { 12, 11, 2 },
-      ['ÇEYREK'] = { 13, 1, 6 },
-      ['GEÇİYOR'] = { 14, 1, 7 },
-      ['VAR'] = { 14, 9, 3 },
-      ['BİR'] = { 2, 1, 3 },
-      ['İKİ'] = { 3, 1, 3 },
-      ['ÜÇ'] = { 4, 1, 2 },
-      ['BEŞ_H'] = { 6, 1, 3 },
-      ['ALTI'] = { 7, 1, 4 },
-      ['YEDİ'] = { 8, 1, 4 },
-      ['SEKİZ'] = { 9, 1, 5 },
-      ['DOKUZ'] = { 10, 1, 5 },
-      ['ON_H'] = { 1, 6, 2 },
-    },
+    rows = { 'SAATSONUEONA', 'BİRİZBİRETNA', 'İKİYİAİKİYEU', 'ÜÇÜKÜÇESDÖRT', 'DÖRDÜHDÖRDEE', 'BEŞİRBEŞELMR', 'ALTIYIALTIYA', 'YEDİYİYEDİYE', 'SEKİZİSEKİZE', 'DOKUZUDOKUZA', 'YARIMRBUÇUKM', 'YİRMİUBEŞMON', 'ÇEYREKKLMRST', 'GEÇİYORMVART' },
+    words = { SAAT = 114, ONU = 163, ONA = 1103, ['BİRİ'] = 214, ['BİRE'] = 264, ['İKİYİ'] = 315, ['İKİYE'] = 375, ['ÜÇÜ'] = 413, ['ÜÇE'] = 453, ['DÖRT'] = 494, ['DÖRDÜ'] = 515, ['DÖRDE'] = 575, ['BEŞİ'] = 614, ['BEŞE'] = 664, ALTIYI = 716, ALTIYA = 776, ['YEDİYİ'] = 816, ['YEDİYE'] = 876, ['SEKİZİ'] = 916, ['SEKİZE'] = 976, DOKUZU = 1016, DOKUZA = 1076, YARIM = 1115, ['BUÇUK'] = 1175, ['YİRMİ'] = 1215, ['BEŞ'] = 1273, ON = 12112, ['ÇEYREK'] = 1316, ['GEÇİYOR'] = 1417, VAR = 1493, ['BİR'] = 213, ['İKİ'] = 313, ['ÜÇ'] = 412, ['BEŞ_H'] = 613, ALTI = 714, ['YEDİ'] = 814, ['SEKİZ'] = 915, DOKUZ = 1015, ON_H = 162 },
   },
 }
-
--- Word Clock: shared by the app (index.lua) and the lock screen (lockscreen.lua); bundle.py puts
--- grids.lua and this file in front of each. The time in words on a grid of letters, in five-
--- minute steps ("IT IS HALF PAST TEN"), dots under the grid for the minutes between. The words
--- of the time are black blocks with white letters, the rest small plain letters: the lock screen
--- shows only black and white, so unlit letters cannot be gray.
-
-local W, H = 480, 800
-local LANGS = { 'en', 'tr', 'de' }
-local LANG_NAMES = { en = 'English', tr = 'Türkçe', de = 'Deutsch' }
-
------------------------------------------------------------------- the sentence
-
--- hour 0..23 -> 1..12
-local function h12(h) local x = h % 12; return x == 0 and 12 or x end
-
-local EN_MIN = { [5] = { 'FIVE_M' }, [10] = { 'TEN_M' }, [15] = { 'A', 'QUARTER' }, [20] = { 'TWENTY' },
-                 [25] = { 'TWENTY', 'FIVE_M' }, [30] = { 'HALF' } }
-local DE_MIN = { [5] = 'FÜNF_M', [10] = 'ZEHN_M', [15] = 'VIERTEL', [20] = 'ZWANZIG' }
-local TR_MIN = { [5] = { 'BEŞ' }, [10] = { 'ON' }, [15] = { 'ÇEYREK' }, [20] = { 'YİRMİ' }, [25] = { 'YİRMİ', 'BEŞ' } }
--- Turkish hours: the bare form (on the hour, "buçuk"), the object form (past) and the dative (to)
-local TR_BARE = { 'BİR', 'İKİ', 'ÜÇ', 'DÖRT', 'BEŞ_H', 'ALTI', 'YEDİ', 'SEKİZ', 'DOKUZ', 'ON_H' }
-local TR_ACC = { 'BİRİ', 'İKİYİ', 'ÜÇÜ', 'DÖRDÜ', 'BEŞİ', 'ALTIYI', 'YEDİYİ', 'SEKİZİ', 'DOKUZU', 'ONU' }
-local TR_DAT = { 'BİRE', 'İKİYE', 'ÜÇE', 'DÖRDE', 'BEŞE', 'ALTIYA', 'YEDİYE', 'SEKİZE', 'DOKUZA', 'ONA' }
-
-local function tr_hour(forms, n)                 -- 11 and 12 are "ON" + the form of 1 / 2
-  if n <= 10 then return { forms[n] } end
-  return { 'ON_H', forms[n - 10] }
+-- Pack word spans cleanly as { row, col, len } using a tiny decoder: col can be 10/11 when >= 1000
+local function unpack_w(v)
+  if v == 4102 then return 4, 10, 2 elseif v == 1103 then return 1, 10, 3 elseif v == 12112 then return 12, 11, 2 end
+  return v // 100, (v // 10) % 10, v % 10
 end
+local EN_M = { [5] = { 'FIVE_M' }, [10] = { 'TEN_M' }, [15] = { 'A', 'QUARTER' }, [20] = { 'TWENTY' }, [25] = { 'TWENTY', 'FIVE_M' }, [30] = { 'HALF' } }
+local DE_M = { [5] = 'FÜNF_M', [10] = 'ZEHN_M', [15] = 'VIERTEL', [20] = 'ZWANZIG' }
+local TR_M = { [5] = { 'BEŞ' }, [10] = { 'ON' }, [15] = { 'ÇEYREK' }, [20] = { 'YİRMİ' }, [25] = { 'YİRMİ', 'BEŞ' } }
+local TR_B = { 'BİR', 'İKİ', 'ÜÇ', 'DÖRT', 'BEŞ_H', 'ALTI', 'YEDİ', 'SEKİZ', 'DOKUZ', 'ON_H' }
+local TR_A = { 'BİRİ', 'İKİYİ', 'ÜÇÜ', 'DÖRDÜ', 'BEŞİ', 'ALTIYI', 'YEDİYİ', 'SEKİZİ', 'DOKUZU', 'ONU' }
+local TR_D = { 'BİRE', 'İKİYE', 'ÜÇE', 'DÖRDE', 'BEŞE', 'ALTIYA', 'YEDİYE', 'SEKİZE', 'DOKUZA', 'ONA' }
 
-local function append(t, more) for _, w in ipairs(more) do t[#t + 1] = w end; return t end
-
--- the words lit at hh:mm (minutes rounded down to five)
-local function sentence(lang, hh, mm)
-  local m5 = mm - mm % 5
-  local here, nxt = h12(hh), h12(hh + 1)
-  if lang == 'de' then
+local t, lang, timer, bsel = nil, 'en', nil, 1
+local function h12(h) local x = h % 12; return x == 0 and 12 or x end
+local function app(a, b) for _, w in ipairs(b) do a[#a + 1] = w end; return a end
+local function trh(f, n) return n <= 10 and { f[n] } or { 'ON_H', f[n - 10] } end
+local function sent(lg, hh, mm)
+  local m5, hr, nx = mm - mm % 5, h12(hh), h12(hh + 1)
+  if lg == 'de' then
     local w = { 'ES', 'IST' }
-    if m5 == 0 then return append(w, { here == 1 and 'EIN' or tostring(here), 'UHR' }) end
-    if m5 <= 20 then return append(w, { DE_MIN[m5], 'NACH', tostring(here) }) end
-    if m5 == 25 then return append(w, { 'FÜNF_M', 'VOR', 'HALB', tostring(nxt) }) end
-    if m5 == 30 then return append(w, { 'HALB', tostring(nxt) }) end
-    if m5 == 35 then return append(w, { 'FÜNF_M', 'NACH', 'HALB', tostring(nxt) }) end
-    return append(w, { DE_MIN[60 - m5], 'VOR', tostring(nxt) })
-  elseif lang == 'tr' then
+    if m5 == 0 then return app(w, { hr == 1 and 'EIN' or tostring(hr), 'UHR' })
+    elseif m5 <= 20 then return app(w, { DE_M[m5], 'NACH', tostring(hr) })
+    elseif m5 == 25 then return app(w, { 'FÜNF_M', 'VOR', 'HALB', tostring(nx) })
+    elseif m5 == 30 then return app(w, { 'HALB', tostring(nx) })
+    elseif m5 == 35 then return app(w, { 'FÜNF_M', 'NACH', 'HALB', tostring(nx) }) end
+    return app(w, { DE_M[60 - m5], 'VOR', tostring(nx) })
+  elseif lg == 'tr' then
     local w = { 'SAAT' }
-    if m5 == 0 then return append(w, tr_hour(TR_BARE, here)) end
-    if m5 == 30 then
-      if here == 12 then return append(w, { 'YARIM' }) end      -- 12:30 and 0:30: "saat yarım"
-      return append(append(w, tr_hour(TR_BARE, here)), { 'BUÇUK' })
-    end
-    if m5 < 30 then return append(append(append(w, tr_hour(TR_ACC, here)), TR_MIN[m5]), { 'GEÇİYOR' }) end
-    return append(append(append(w, tr_hour(TR_DAT, nxt)), TR_MIN[60 - m5]), { 'VAR' })
+    if m5 == 0 then return app(w, trh(TR_B, hr))
+    elseif m5 == 30 then return hr == 12 and app(w, { 'YARIM' }) or app(app(w, trh(TR_B, hr)), { 'BUÇUK' })
+    elseif m5 < 30 then return app(app(app(w, trh(TR_A, hr)), TR_M[m5]), { 'GEÇİYOR' }) end
+    return app(app(app(w, trh(TR_D, nx)), TR_M[60 - m5]), { 'VAR' })
   end
   local w = { 'IT', 'IS' }
-  if m5 == 0 then return append(w, { tostring(here), 'OCLOCK' }) end
-  if m5 <= 30 then return append(append(w, EN_MIN[m5]), { 'PAST', tostring(here) }) end
-  return append(append(w, EN_MIN[60 - m5]), { 'TO', tostring(nxt) })
+  if m5 == 0 then return app(w, { tostring(hr), 'OCLOCK' })
+  elseif m5 <= 30 then return app(app(w, EN_M[m5]), { 'PAST', tostring(hr) }) end
+  return app(app(w, EN_M[60 - m5]), { 'TO', tostring(nx) })
 end
 
------------------------------------------------------------------- settings and time
+local function sread(n) local a = ctx.storage; if not a then return nil end; local o, s = pcall(a.read, a, n); return (o and type(s) == 'string') and s or nil end
+local function swrite(n, s) local a = ctx.storage; if a then pcall(a.write, a, n, s) end end
+local function now() local c = ctx.clock; local o, v = c and pcall(c.now, c) or false, nil; return (o and type(v) == 'table' and v.valid and v.hour) and v or nil end
+local function fpx(px) local F = ctx.fonts; if not F then return nil end; local o, f = pcall(F.size, F, px); return (o and f) or (px >= 30 and F.large or (px >= 22 and F.medium or F.small)) end
+local function is_lk() local L = ctx.lockscreen; local o, v = L and pcall(L.is_default, L) or false, false; return o and v == true end
 
-local function sread(name)
-  local ok, s = pcall(function() return ctx.storage:read(name) end)
-  return (ok and type(s) == 'string') and s or nil
-end
-local function swrite(name, s) pcall(function() ctx.storage:write(name, s) end) end
-
--- the language: settings.txt "lang=tr", else the system language when it is one of ours
-local function load_lang()
-  local l = (sread('settings.txt') or ''):match('lang=(%a+)')
-  if l and GRIDS[l] then return l end
-  local ok, loc = pcall(function() return ctx.i18n.locale end)
-  loc = (ok and type(loc) == 'string') and loc:sub(1, 2) or 'en'
-  return GRIDS[loc] and loc or 'en'
-end
-local function save_lang(l) swrite('settings.txt', 'lang=' .. l .. '\n') end
-
-local function now()
-  local ok, t = pcall(function() return ctx.clock:now() end)
-  if ok and type(t) == 'table' and t.valid and t.hour then return t end
-  return nil
-end
-
------------------------------------------------------------------- drawing
-
--- a font of px pixels that has every letter of `sample` (2.3.1): the user's font may lack İ or Ş
--- (MiSans does), and the host then picks one that has them
-local font_cache = {}
-local function font_px(px, sample)
-  local key = px .. ':' .. (sample or '')
-  if font_cache[key] then return font_cache[key] end
-  local ok, f = pcall(function() return ctx.fonts:size(px, sample) end)
-  if not ok or not f then ok, f = pcall(function() return ctx.fonts:size(px) end) end
-  if not ok or not f then
-    -- only on a host without fonts:size (before 2.3)
-    -- xtapp-ignore: font-small
-    f = (px >= 30 and ctx.fonts.large) or (px >= 22 and ctx.fonts.medium) or ctx.fonts.small
-  end
-  font_cache[key] = f
-  return f
-end
-
--- the grid's letters outside ASCII ("İŞÇÖÜ"), once per language
-local sample_cache = {}
-local function grid_sample(lang)
-  if sample_cache[lang] then return sample_cache[lang] end
-  local seen, out = {}, {}
-  for _, row in ipairs(GRIDS[lang].rows) do
-    for _, ch in ipairs(row) do
-      if #ch > 1 and not seen[ch] then seen[ch] = true; out[#out + 1] = ch end
-    end
-  end
-  sample_cache[lang] = table.concat(out)
-  return sample_cache[lang]
-end
-
--- the grid between y0 and y1 with the words of hh:mm lit; the minute dots below it
-local function draw_clock(g, lang, hh, mm, y0, y1)
-  local grid = GRIDS[lang]
-  local rows, cols = #grid.rows, #grid.rows[1]
-  local cw = (W - 24) // cols
-  local ch = math.min(math.floor(cw * 1.3), (y1 - y0 - 50) // rows)
-  local gx = (W - cw * cols) // 2
-  local gy = y0 + ((y1 - y0 - 50) - ch * rows) // 2
+local function draw_clk(g, lg, hh, mm, y0, y1)
+  local gr = GRIDS[lg]; local rs = #gr.rows; local cs = utf8.len(gr.rows[1])
+  local cw = (W - 24) // cs; local ch = math.min(math.floor(cw * 1.3), (y1 - y0 - 50) // rs)
+  local gx, gy = (W - cw * cs) // 2, y0 + ((y1 - y0 - 50) - ch * rs) // 2
   local lit = {}
-  for _, key in ipairs(sentence(lang, hh, mm)) do
-    local w = grid.words[key]
-    if w then
-      for c = w[2], w[2] + w[3] - 1 do lit[(w[1] - 1) * cols + c] = true end
-      g:rect(gx + (w[2] - 1) * cw + 1, gy + (w[1] - 1) * ch + 3, w[3] * cw - 2, ch - 6, { fill = true, radius = 6 })
+  for _, k in ipairs(sent(lg, hh, mm)) do
+    local p = gr.words[k]
+    if p then
+      local wr, wc, wl = unpack_w(p)
+      for c = wc, wc + wl - 1 do lit[(wr - 1) * cs + c] = true end
+      g:rect(gx + (wc - 1) * cw + 1, gy + (wr - 1) * ch + 3, wl * cw - 2, ch - 6, { fill = true, radius = 6 })
     end
   end
-  local sample = grid_sample(lang)
-  local small = font_px(math.max(16, math.floor(cw * 0.48)), sample)
-  local big = font_px(math.max(18, math.floor(cw * 0.7)), sample)
-  for r = 1, rows do
-    for c = 1, cols do
+  local sm, bg = fpx(math.max(16, math.floor(cw * 0.48))), fpx(math.max(18, math.floor(cw * 0.7)))
+  local OS, OB = { font = sm, align = 'center', valign = 'middle' }, { font = bg, align = 'center', valign = 'middle', color = 0 }
+  for r = 1, rs do
+    local c = 0
+    for _, cp in utf8.codes(gr.rows[r]) do
+      c = c + 1; local chs = utf8.char(cp)
       local x, y = gx + (c - 1) * cw + cw // 2, gy + (r - 1) * ch + ch // 2
-      local letter = grid.rows[r][c]
-      if lit[(r - 1) * cols + c] then
-        g:text(x, y, letter, { font = big, align = 'center', valign = 'middle', color = 0 })
-        g:text(x + 1, y, letter, { font = big, align = 'center', valign = 'middle', color = 0 })
-      else
-        g:text(x, y, letter, { font = small, align = 'center', valign = 'middle' })
-      end
+      if lit[(r - 1) * cs + c] then g:text(x, y, chs, OB); g:text(x + 1, y, chs, OB) else g:text(x, y, chs, OS) end
     end
   end
-  local dy = gy + ch * rows + 30
-  for k = 1, 4 do
-    local cx = W // 2 - 51 + (k - 1) * 34
-    g:circle(cx, dy, 7, { fill = k <= mm % 5, line_width = 2 })
+  local dy = gy + ch * rs + 30
+  for k = 1, 4 do g:circle(W // 2 - 51 + (k - 1) * 34, dy, 7, { fill = k <= mm % 5, line_width = 2 }) end
+end
+
+local sched
+local function on_tick_t() t = now(); ctx:invalidate(); sched() end
+function sched()
+  if timer then pcall(timer.cancel, timer); timer = nil end
+  local o, tm = pcall(ctx.after, ctx, (60 - ((t and t.second) or 0)) * 1000 + 200, on_tick_t)
+  timer = o and tm or nil
+end
+
+local function act_b(k)
+  if k == 1 then
+    for i, l in ipairs(LANGS) do if l == lang then lang = LANGS[i % #LANGS + 1]; break end end
+    swrite('settings.txt', 'lang=' .. lang .. '\n')
+  elseif ctx.lockscreen then
+    if is_lk() then pcall(ctx.lockscreen.clear_default, ctx.lockscreen) else pcall(ctx.lockscreen.set_default, ctx.lockscreen) end
   end
 end
 
-if rawget(_G, '__TEST') then __TEST.GRIDS, __TEST.sentence = GRIDS, sentence end
-
-
--- The app: the word clock for the current time, redrawn on each minute while open. The language
--- button cycles English / Türkçe / Deutsch (saved; the lock screen follows it), Lock screen
--- makes the Word Clock the lock screen or gives it back.
-
-local BTN_Y, BTN_H = H - 64, 50
-local t, lang = nil, 'en'
-local timer = nil
-local btn_sel = 1
-
-local function refresh() pcall(function() ctx:invalidate() end) end
-
-local function is_lock()
-  local ok, v = pcall(function() return ctx.lockscreen and ctx.lockscreen:is_default() end)
-  return ok and v == true
+function on_load()
+  local l = (sread('settings.txt') or ''):match('lang=(%a+)')
+  lang = (l and GRIDS[l]) and l or 'en'
+  t = now(); sched()
 end
-
--- wake on the next whole minute
-local function schedule()
-  pcall(function() if timer then timer:cancel() end end)
-  local sec = (t and t.second) or 0
-  local ok, tm = pcall(function()
-    return ctx:after((60 - sec) * 1000 + 200, function() t = now(); refresh(); schedule() end)
-  end)
-  timer = ok and tm or nil
-end
-
-local function buttons()
-  return {
-    { LANG_NAMES[lang], function()
-        for i, l in ipairs(LANGS) do
-          if l == lang then lang = LANGS[i % #LANGS + 1]; break end
-        end
-        save_lang(lang)
-      end },
-    { is_lock() and 'Lock: on' or 'Lock screen', function()
-        if is_lock() then pcall(function() ctx.lockscreen:clear_default() end)
-        else pcall(function() ctx.lockscreen:set_default() end) end
-      end },
-  }
-end
-
-local function button_rect(k, n)
-  local gap = 12
-  local bw = (W - 2 * 16 - (n - 1) * gap) // n
-  return 16 + (k - 1) * (bw + gap), BTN_Y, bw, BTN_H
-end
-
-function on_load(c)
-  lang = load_lang()
-  t = now()
-  schedule()
-end
-
-function on_resume(c)
-  t = now(); refresh(); schedule()
-end
-
-function on_draw(c, g)
+function on_resume() t = now(); ctx:invalidate(); sched() end
+function on_draw(_, g)
   if not g then return end
-  local ok, e = pcall(function()
-    g:clear(0)
-    if not t then
-      g:text(W // 2, H // 2 - 20, 'The clock is not set.', { font = font_px(26), align = 'center' })
-      g:text(W // 2, H // 2 + 20, 'Set the time in the system settings.', { font = font_px(20), align = 'center' })
-    else
-      draw_clock(g, lang, t.hour, t.minute, 20, BTN_Y - 10)
-    end
-    local bs = buttons()
-    if btn_sel < 1 or btn_sel > #bs then btn_sel = 1 end
-    local f = font_px(22)
-    for k, b in ipairs(bs) do
-      local x, y, bw, bh = button_rect(k, #bs)
-      if k == btn_sel then
-        g:rect(x, y, bw, bh, { fill = true, color = 1 })
-        g:text(x + bw // 2, y + bh // 2, b[1], { font = f, align = 'center', valign = 'middle', color = 0, bold = true })
-      else
-        g:rect(x, y, bw, bh)
-        g:text(x + bw // 2, y + bh // 2, b[1], { font = f, align = 'center', valign = 'middle' })
-      end
-    end
-  end)
-  if not ok then pcall(function() g:text(10, H - 100, 'draw error: ' .. tostring(e):sub(1, 40)) end) end
+  g:clear(0)
+  if not t then
+    g:text(W // 2, H // 2 - 20, 'The clock is not set.', { font = fpx(26), align = 'center' })
+    g:text(W // 2, H // 2 + 20, 'Set time in system settings.', { font = fpx(20), align = 'center' })
+  else draw_clk(g, lang, t.hour, t.minute, 20, BTN_Y - 10) end
+  local bs, f = { LNAMES[lang], is_lk() and 'Lock: on' or 'Lock screen' }, fpx(22)
+  for k = 1, 2 do
+    local x, w = 16 + (k - 1) * 230, 218
+    if k == bsel then g:rect(x, BTN_Y, w, BTN_H, { fill = true, color = 1 }); g:text(x + w // 2, BTN_Y + 25, bs[k], { font = f, align = 'center', valign = 'middle', color = 0, bold = true })
+    else g:rect(x, BTN_Y, w, BTN_H); g:text(x + w // 2, BTN_Y + 25, bs[k], { font = f, align = 'center', valign = 'middle' }) end
+  end
 end
-
-function on_input(c, ev)
-  if type(ev) ~= 'table' then return false end
-  if ev.type == 'pointer' and ev.phase == 'up' then
-    local x, y = ev.x or 0, ev.y or 0
-    local bs = buttons()
-    for k, b in ipairs(bs) do
-      local bx, by, bw, bh = button_rect(k, #bs)
-      if x >= bx and x < bx + bw and y >= by and y < by + bh then
-        btn_sel = k
-        pcall(b[2]); refresh(); return true
-      end
-    end
+function on_input(_, e)
+  if type(e) ~= 'table' then return false end
+  if (e.type == 'pointer' or e.type == 'touch') and e.phase == 'up' then
+    local x, y = e.x or 0, e.y or 0
+    for k = 1, 2 do local bx = 16 + (k - 1) * 230; if x >= bx and x < bx + 218 and y >= BTN_Y and y < BTN_Y + BTN_H then bsel = k; act_b(k); ctx:invalidate(); return true end end
     return true
-  elseif ev.type == 'key' then
-    if ev.key == 'back' then
-      return ev.phase ~= 'up' and ev.phase ~= nil
-    end
-    if ev.phase == 'up' or ev.phase == 'release' then return true end
-    local bs = buttons()
-    if ev.key == 'left' then btn_sel = ((btn_sel - 2) % #bs) + 1
-    elseif ev.key == 'right' then btn_sel = (btn_sel % #bs) + 1
-    elseif ev.key == 'up' or ev.key == 'down' then pcall(bs[1][2])
-    elseif ev.key == 'ok' and bs[btn_sel] then pcall(bs[btn_sel][2]) end
-    refresh()
-    return true
+  elseif e.type == 'key' then
+    if e.key == 'back' then return e.phase ~= 'up' and e.phase ~= nil end
+    if e.phase == 'up' or e.phase == 'release' then return true end
+    if e.key == 'left' or e.key == 'right' then bsel = 3 - bsel
+    elseif e.key == 'up' or e.key == 'down' then act_b(1)
+    elseif e.key == 'ok' then act_b(bsel) end
+    ctx:invalidate(); return true
   end
   return false
 end
-
-function on_leave(c)
-  pcall(function() if timer then timer:cancel() end end)
-end
+function on_leave() if timer then pcall(timer.cancel, timer) end end
