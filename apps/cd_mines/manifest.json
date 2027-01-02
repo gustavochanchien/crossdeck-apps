@@ -1,7 +1,7 @@
 {
   "app_id": "cd_mines",
   "display_name": "Minesweeper Pro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "CrossDeck",
   "description": "Crisp e-ink Minesweeper with 3 board sizes, safe first click, auto-chord, custom 1-bit icons, and fast flag mode.",
   "entry": "index.lua",

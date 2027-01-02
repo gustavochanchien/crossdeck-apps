@@ -46,7 +46,7 @@ end
 local function netErr(pfx, err)
   if err == "no_saved_wifi" then return "No saved Wi-Fi (set in Settings)" end
   if err == "wifi_timeout" then return "Wi-Fi join timed out" end
-  if err == "low_memory" then return "Low memory for HTTPS; retry" end
+  if err == "low_memory" then return "Low memory; retry" end
   if err == "permission_denied" then return "Network permission denied" end
   if err == "no_wifi" or err == "offline" or err == "no_network" then return "No Wi-Fi (connect in Settings)" end
   if err == "not_found" then return "City not found" end
@@ -72,7 +72,7 @@ local function runNet(ctx, msg, fn)
     busy, statusLine = false, ""
     if not ok then
       local es = tostring(err)
-      ctx.dialog:toast(es:find("memory", 1, true) and "Low memory for HTTPS; retry" or ("Error: " .. es))
+      ctx.dialog:toast(es:find("memory", 1, true) and "Low memory; retry" or ("Error: " .. es))
     end
     ctx:invalidate()
   end
@@ -200,10 +200,15 @@ local function drawWireframe(g, x, y, w, h, activeRow, big)
   local cw, S = w - pad * 2, cfgMod.WIDGET_SHORT
 
   local function slot(sx, sy, sw, sh, lbl, hi)
-    g:round_rect(sx, sy, sw, sh, 5, hi and { fill = true, color = fg } or { thickness = 1, color = fg })
+    if hi then
+      g:round_rect(sx, sy, sw, sh, 5, { fill = true, color = "light_gray" })
+      g:round_rect(sx, sy, sw, sh, 5, { thickness = 2, color = fg })
+    else
+      g:round_rect(sx, sy, sw, sh, 5, { thickness = 1, color = fg })
+    end
     local tx = clip(g, lbl, "small", sw - 6, hi)
     local tw = g:measure(tx, { font = "small", bold = hi })
-    g:text(sx + math.floor((sw - tw) / 2), sy + math.max(1, math.floor((sh - 16) / 2)), tx, { font = "small", bold = hi, color = hi and bg or fg })
+    g:text(sx + math.floor((sw - tw) / 2), sy + math.max(1, math.floor((sh - 16) / 2)), tx, { font = "small", bold = hi, color = hi and "black" or fg })
   end
 
   for i = 1, 3 do
@@ -383,19 +388,19 @@ function on_draw(ctx, g)
   local rowW, st = sw - (hasScroll and 38 or 28), (sel > vis) and (sel - vis + 1) or 1
   for i = st, math.min(#items, st + vis - 1) do
     local it, ry, on = items[i], top + (i - st) * rh, (i == sel)
-    local bh, col, rPad = rh - 8, on and "white" or "black", 12
-    g:round_rect(14, ry, rowW, bh, 8, on and { fill = true } or { thickness = 1 })
+    local bh, rPad = rh - 8, 12
+    g:round_rect(14, ry, rowW, bh, 8, on and { fill = true, color = "light_gray" } or { thickness = 1 })
     if it.v and #it.v > 0 then
       local pw = g:measure(it.v, { font = "small", bold = true }) + 14
-      drawPill(g, 14 + rowW - pw - 10, ry + math.floor((bh - 22) / 2), it.v, it.hi == true, on)
+      drawPill(g, 14 + rowW - pw - 10, ry + math.floor((bh - 22) / 2), it.v, it.hi == true, false)
       rPad = pw + 22
     end
     local tw = rowW - 14 - rPad
     if it.s and #it.s > 0 then
-      g:text(24, ry + 6, clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = col })
-      g:text(24, ry + 29, clip(g, it.s, "small", tw, false), { font = "small", color = col })
+      g:text(24, ry + 6, clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = "black" })
+      g:text(24, ry + 29, clip(g, it.s, "small", tw, false), { font = "small", color = "black" })
     else
-      g:text(24, ry + math.floor((bh - 20) / 2), clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = col })
+      g:text(24, ry + math.floor((bh - 20) / 2), clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = "black" })
     end
   end
   if hasScroll then

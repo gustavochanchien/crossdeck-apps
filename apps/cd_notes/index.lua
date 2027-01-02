@@ -168,8 +168,9 @@ function on_draw(ctx,g)
       local x0,y0,abw,abh,gp=bGeom()
       for i,a in ipairs(al) do
         local ax,ay,on=x0+((i-1)%3)*(abw+gp),y0+((i>3) and (abh+gp) or 0),(i==aSel)
-        rr(g,ax,ay,abw,abh,8,on and 1 or 0,1)
-        tx(g,ax+abw//2,ay+9,a.l,"small",1,"center",on and 0 or 1,abw-10)
+        if on then rr(g,ax,ay,abw,abh,8,1,1,"light_gray"); rr(g,ax,ay,abw,abh,8,0,2,1)
+        else rr(g,ax,ay,abw,abh,8,0,1,1) end
+        tx(g,ax+abw//2,ay+9,a.l,"small",1,"center",1,abw-10)
       end
       g:line(14,H-32,W-14,H-32,{thickness=1})
       tx(g,16,H-25,"Left/Right: Action · OK: Run · Up/Down: Scroll · Back","small",0,nil,1,W-32)
@@ -188,9 +189,9 @@ function on_draw(ctx,g)
 
   local top,nH,cH,vis=lGeom(); local hasS=(#ns>vis)
   local rW,onN=W-(hasS and 36 or 28),(sel==1)
-  rr(g,14,top,rW,nH-8,8,onN and 1 or 0,2)
-  tx(g,26,top+10,"+ New Note","medium",1,nil,onN and 0 or 1)
-  tx(g,14+rW-12,top+12,isLk(ctx) and "LOCK ON" or "OK to create","small",0,"right",onN and 0 or 1)
+  if onN then rr(g,14,top,rW,nH-8,8,1,1,"light_gray") else rr(g,14,top,rW,nH-8,8,0,2,1) end
+  tx(g,26,top+10,"+ New Note","medium",1,nil,1)
+  tx(g,14+rW-12,top+12,isLk(ctx) and "LOCK ON" or "OK to create","small",0,"right",1)
 
   local lTop=top+nH
   if #ns==0 then
@@ -200,12 +201,12 @@ function on_draw(ctx,g)
   else
     local nsel=math.max(1,sel-1); local st=(nsel>vis) and (nsel-vis+1) or 1
     for i=st,math.min(#ns,st+vis-1) do
-      local n,ry,on=ns[i],lTop+(i-st)*cH,(sel==i+1); local col,rx=on and 0 or 1,14+rW-10
-      rr(g,14,ry,rW,cH-8,8,on and 1 or 0,1)
-      if n.pin then rx=rx-(mw(g,"PIN","small",1)+14); pill(g,rx,ry+8,"PIN",true,on); rx=rx-8 end
-      tx(g,24,ry+8,n.t or "Untitled","medium",1,nil,col,math.max(60,rx-26))
+      local n,ry,on=ns[i],lTop+(i-st)*cH,(sel==i+1); local rx=14+rW-10
+      rr(g,14,ry,rW,cH-8,8,on and 1 or 0,1,on and "light_gray" or 1)
+      if n.pin then rx=rx-(mw(g,"PIN","small",1)+14); pill(g,rx,ry+8,"PIN",true,false); rx=rx-8 end
+      tx(g,24,ry+8,n.t or "Untitled","medium",1,nil,1,math.max(60,rx-26))
       local sn=tostring(n.b or ""):gsub("[\r\n]+"," ")
-      g:text_box(24,ry+35,rW-22,40,(#sn>0) and sn or "(Empty note)",{font="small",color=col,line_height=19})
+      g:text_box(24,ry+35,rW-22,40,(#sn>0) and sn or "(Empty note)",{font="small",color=1,line_height=19})
     end
     if hasS then
       local shT=vis*cH-8; rr(g,W-15,lTop,5,shT,2,0,1)

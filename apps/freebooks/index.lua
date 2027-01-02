@@ -23,7 +23,7 @@ local function mw(s,f,b) O.font,O.bold,O.align,O.color,O.max_w=f or S,b==1,nil,n
 local function rr(x,y,w,h,r,f,t,iv) R.fill,R.thickness,R.color=f==1,t or 1,iv and 0 or 1; G:round_rect(x,y,w,h,r,R) end
 local function ln(a,b,c,d,t) R.fill,R.thickness,R.color=nil,t or 1,1; G:line(a,b,c,d,R) end
 local function pill(x,y,s,f) local pw=mw(s,S,1)+14; rr(x,y,pw,22,6,f and 1 or 0,1); tx(x+7,y+1,s,S,1,nil,nil,f); return pw end
-local function card(x,y,w,h,on) rr(x,y,w,h,8,0,on and 3 or 1); if on then G:rect(x+3,y+7,4,h-14,{fill=true,color=1}) end end
+local function card(x,y,w,h,on) if on then R.fill,R.thickness,R.color=true,1,"light_gray"; G:round_rect(x,y,w,h,8,R) else rr(x,y,w,h,8,0,1) end end
 local function dRow(ry,h,on,t1,t2,pv,hi,rW)
  card(14,ry,rW,h,on); local pw=0
  if pv and #pv>0 then pw=mw(pv,S,1)+14; pill(14+rW-pw-10,ry+fl((h-22)/2),pv,hi) end

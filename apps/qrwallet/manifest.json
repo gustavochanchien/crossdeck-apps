@@ -1,7 +1,7 @@
 {
   "app_id": "qrwallet",
   "display_name": "QR Wallet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "CrossDeck",
   "description": "Save, pin and display scannable QR codes (links, Wi-Fi, contacts) with optional lockscreen card.",
   "entry": "index.lua",

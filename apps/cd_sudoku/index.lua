@@ -2,7 +2,7 @@
 local W,H,CS,BX,BY = 480,800,48,24,78
 local DN,DC = {"EASY","MED","HARD"}, {40,32,26}
 local MICRO = {0x749A,0x73E7,0x79E7,0x49ED,0x79CF,0x7BCF,0x2527,0x7BEF,0x79EF}
-local F1,F0,T1,T2,T3,T4 = {fill=true,color=1},{fill=true,color=0},{thickness=1},{thickness=2},{thickness=3},{thickness=4}
+local F1,F0,FG,T1,T2,T3,T4 = {fill=true,color=1},{fill=true,color=0},{fill=true,color="light_gray"},{thickness=1},{thickness=2},{thickness=3},{thickness=4}
 local PLBL = {"1","2","3","4","5","6","7","8","9","Clr","Pen","Back"}
 
 -- G[i]: bits 0..3=val(0..9), 4..7=sol(1..9), 8=given(256), 9..17=notes(9 bits)
@@ -169,8 +169,9 @@ local function hint(ctx)
 end
 
 local function pill(g,x,y,w,h,lbl,act)
-  g:round_rect(x,y,w,h,8,act and F1 or T2)
-  txt(g,x+w//2,y+(h-20)//2,lbl,"small",true,"center",act and 0 or 1)
+  if act then g:round_rect(x,y,w,h,8,FG) end
+  g:round_rect(x,y,w,h,8,T2)
+  txt(g,x+w//2,y+(h-20)//2,lbl,"small",true,"center",1)
 end
 local function pbox() return (W-300)//2, cy<4 and BY+5*CS-10 or BY+18 end
 
@@ -250,8 +251,9 @@ function on_draw(ctx,g)
     for i=1,12 do
       local kx,ky,act = ox+16+((i-1)%3)*92, oy+48+((i-1)//3)*60, i==psel
       local lbl = (i==11 and pencil) and "Pen*" or PLBL[i]
-      g:round_rect(kx,ky,84,52,8,act and F1 or T2)
-      txt(g,kx+42,ky+(i<=9 and 11 or 16),lbl,i<=9 and "large" or "small",true,"center",act and 0 or 1)
+      if act then g:round_rect(kx,ky,84,52,8,FG) end
+      g:round_rect(kx,ky,84,52,8,T2)
+      txt(g,kx+42,ky+(i<=9 and 11 or 16),lbl,i<=9 and "large" or "small",true,"center",1)
     end
   end
 end

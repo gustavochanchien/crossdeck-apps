@@ -155,8 +155,11 @@ local function draw_mine(g, x, y, s, inv)
 end
 
 local function pill(g, x, y, w, h, lbl, actv)
-  g:round_rect(x, y, w, h, 8, actv and { fill = true, color = 1 } or { thickness = 2, color = 1 })
-  txt(g, x + w // 2, y + (h - 20) // 2, lbl, "small", true, "center", actv and 0 or 1)
+  if actv then
+    g:round_rect(x, y, w, h, 8, { fill = true, color = "light_gray" })
+  end
+  g:round_rect(x, y, w, h, 8, { thickness = 2, color = 1 })
+  txt(g, x + w // 2, y + (h - 20) // 2, lbl, "small", true, "center", 1)
 end
 
 function on_load(ctx)

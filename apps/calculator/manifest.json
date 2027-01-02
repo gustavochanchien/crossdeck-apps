@@ -1,7 +1,7 @@
 {
   "app_id": "calculator",
   "display_name": "Calculator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "CrossDeck",
   "description": "Scientific expression calculator with keypad, trig, powers, sqrt, ln, ANS and history.",
   "entry": "index.lua",

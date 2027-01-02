@@ -85,10 +85,10 @@ function ui.sheetDraw(g,w,h,title,acts,ss)
   local st=(ss>sv) and (ss-sv+1) or 1
   for i=st,mn(#acts,st+sv-1) do
     local a,ay,on=acts[i],by+54+(i-st)*srh,(i==ss)
-    ui.rr(g,bx+12,ay,bw-24,srh-6,7,on and 1 or 0,1)
+    ui.rr(g,bx+12,ay,bw-24,srh-6,7,on and 1 or 0,1,on and "light_gray" or 1)
     local vw=ui.mw(g,a.v or "","small",1)+14
-    ui.pill(g,bx+bw-22-vw,ay+9,a.v or "",a.hi==true,on)
-    ui.tx(g,bx+22,ay+8,a.t,"medium",on and 1 or 0,nil,on and 0 or 1,bw-48-vw)
+    ui.pill(g,bx+bw-22-vw,ay+9,a.v or "",a.hi==true,false)
+    ui.tx(g,bx+22,ay+8,a.t,"medium",on and 1 or 0,nil,1,bw-48-vw)
   end
 end
 function ui.sheetInput(ev,w,h,acts,ss)
@@ -201,9 +201,9 @@ local function sRows(ctx)
   }
 end
 local function drawCard(g,r,y,rw,bh,on)
-  local col=on and 0 or 1; ui.rr(g,14,y,rw,bh-2,9,on and 1 or 0,on and 2 or 1)
-  local pw=ui.mw(g,r.v,"small",1)+14; ui.pill(g,14+rw-pw-10,y+18,r.v,r.hi==true,on)
-  ui.tx(g,26,y+9,r.t,"medium",1,nil,col,rw-pw-34); ui.tx(g,26,y+34,r.s,"small",0,nil,col,rw-pw-34)
+  ui.rr(g,14,y,rw,bh-2,9,on and 1 or 0,1,on and "light_gray" or 1)
+  local pw=ui.mw(g,r.v,"small",1)+14; ui.pill(g,14+rw-pw-10,y+18,r.v,r.hi==true,false)
+  ui.tx(g,26,y+9,r.t,"medium",1,nil,1,rw-pw-34); ui.tx(g,26,y+34,r.s,"small",0,nil,1,rw-pw-34)
 end
 local function runHome(ctx,id)
   if id=="search" then
@@ -250,7 +250,7 @@ function on_draw(ctx,g)
     sel=ui.drawList(g,W,H,hRows(ctx),sel,62,68,function(r,y,rw,bh,on) drawCard(g,r,y,rw,bh,on) end)
     ui.ftr(g,W,H,"OK: Open · Back: Exit · MangaDex API v5")
   else
-    ui.hdr(g,W,"Settings & About","v1.0.0","Back")
+    ui.hdr(g,W,"Settings & About","v1.0.1","Back")
     local rows=sRows(ctx)
     sSel=ui.drawList(g,W,H,rows,sSel,62,68,function(r,y,rw,bh,on) drawCard(g,r,y,rw,bh,on) end)
     local iy=62+#rows*68+12; ui.rr(g,14,iy,W-28,126,9,0,1)

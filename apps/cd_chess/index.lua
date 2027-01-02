@@ -337,8 +337,9 @@ function on_draw(x,g)
     ln(mx0+14,my0+44,mx0+mw1-14,my0+44,1)
     for i,lbl in ipairs(items) do
       local ry,on = my0+52+(i-1)*46, i==msel
-      rr(mx0+16,ry,mw1-32,38,8,on and 1 or 0,on and 2 or 1)
-      tx(mx0+mw1//2,ry+9,lbl,S,1,C,mw1-44,on and 0 or 1)
+      if on then rr(mx0+16,ry,mw1-32,38,8,1,1,"light_gray") end
+      rr(mx0+16,ry,mw1-32,38,8,0,on and 2 or 1,1)
+      tx(mx0+mw1//2,ry+9,lbl,S,1,C,mw1-44,1)
     end
   end
 end

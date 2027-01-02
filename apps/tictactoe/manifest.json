@@ -1,7 +1,7 @@
 {
   "app_id": "tictactoe",
   "display_name": "Tic-Tac-Toe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "CrossDeck",
   "description": "Classic 3x3 Tic-Tac-Toe with Unbeatable Minimax AI, Casual AI, or 2-Player pass-and-play.",
   "entry": "index.lua",

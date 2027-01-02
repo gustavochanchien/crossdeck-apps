@@ -372,14 +372,16 @@ function D.draw(ctx, g, ui)
     S.sel = math.max(1, math.min(#btns, S.sel))
     for i, b in ipairs(btns) do
       local y, on = ay + (i - 1) * 60, (i == S.sel)
-      ui.rr(g, cx, y, cw, 50, 8, on and 1 or 0, on and 2 or 1)
-      ui.tx(g, cx + 16, y + 13, b.t, "medium", 1, nil, on and 0 or 1, cw - 96)
-      ui.pill(g, cx + cw - ui.mw(g, b.v, "small", 1) - 26, y + 14, b.v, false, on)
+      ui.rr(g, cx, y, cw, 50, 8, on and 1 or 0, 1, on and "light_gray" or 1)
+      if on then ui.rr(g, cx, y, cw, 50, 8, 0, 1, 1) end
+      ui.tx(g, cx + 16, y + 13, b.t, "medium", 1, nil, 1, cw - 96)
+      ui.pill(g, cx + cw - ui.mw(g, b.v, "small", 1) - 26, y + 14, b.v, false, false)
     end
     ui.ftr(g, W, H, "OK: Select · Back: Chapters")
   else
-    ui.rr(g, cx, ay, cw, 50, 8, 1, 2)
-    ui.tx(g, cx + 16, ay + 13, "Cancel Download", "medium", 1, nil, 0, cw - 32)
+    ui.rr(g, cx, ay, cw, 50, 8, 1, 1, "light_gray")
+    ui.rr(g, cx, ay, cw, 50, 8, 0, 2, 1)
+    ui.tx(g, cx + 16, ay + 13, "Cancel Download", "medium", 1, nil, 1, cw - 32)
     ui.ftr(g, W, H, "Back or OK: Cancel · Saved to /Manga/")
   end
 end

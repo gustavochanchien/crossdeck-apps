@@ -257,18 +257,21 @@ function on_draw(x,g)
   -- Segmented mode switcher (y=58..94)
   local sw = (W-28)//2
   rr(14,58,W-28,36,8,0,2)
-  rr(16,60,sw-2,32,6,mode=="lo" and 1 or 0,1)
-  tx(16+(sw-2)//2,66,"Lights Out",S,1,C,nil,mode=="lo" and 0 or 1)
-  rr(14+sw,60,sw-2,32,6,mode=="sp" and 1 or 0,1)
-  tx(14+sw+(sw-2)//2,66,"Slide Puzzle",S,1,C,nil,mode=="sp" and 0 or 1)
+  if mode=="lo" then rr(16,60,sw-2,32,6,1,1,"light_gray") end
+  rr(16,60,sw-2,32,6,0,mode=="lo" and 2 or 1,1)
+  tx(16+(sw-2)//2,66,"Lights Out",S,mode=="lo" and 1 or 0,C,nil,1)
+  if mode=="sp" then rr(14+sw,60,sw-2,32,6,1,1,"light_gray") end
+  rr(14+sw,60,sw-2,32,6,0,mode=="sp" and 2 or 1,1)
+  tx(14+sw+(sw-2)//2,66,"Slide Puzzle",S,mode=="sp" and 1 or 0,C,nil,1)
 
   -- Size selector + Best stats row (y=104..136)
   local szs = mode=="lo" and LO_SZ or SP_SZ
   local curSz = mode=="lo" and loSz or spSz
   for i,s in ipairs(szs) do
     local px,on = 14+(i-1)*64, s==curSz
-    rr(px,104,56,28,6,on and 1 or 0,1)
-    tx(px+28,108,sf("%dx%d",s,s),S,1,C,nil,on and 0 or 1)
+    if on then rr(px,104,56,28,6,1,1,"light_gray") end
+    rr(px,104,56,28,6,0,on and 2 or 1,1)
+    tx(px+28,108,sf("%dx%d",s,s),S,1,C,nil,1)
   end
   local bestTxt
   if mode=="lo" then
@@ -322,8 +325,9 @@ function on_draw(x,g)
   local pw = (W-28-gap*(nP-1))//nP
   for i=1,nP do
     local px,on = 14+(i-1)*(pw+gap), focus=="bar" and bsel==i
-    rr(px,py,pw,42,8,on and 1 or 0,on and 2 or 1)
-    tx(px+pw//2,py+11,pills[i],S,1,C,pw-6,on and 0 or 1)
+    if on then rr(px,py,pw,42,8,1,1,"light_gray") end
+    rr(px,py,pw,42,8,0,on and 2 or 1,1)
+    tx(px+pw//2,py+11,pills[i],S,1,C,pw-6,1)
   end
 
   ln(14,H-36,W-14,H-36,1)

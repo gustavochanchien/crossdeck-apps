@@ -220,12 +220,18 @@ local function drawSub(x,g)
     local st = msel>vis and (msel-vis+1) or 1
     for i=st,mn(#items,st+vis-1) do
       local it,ry,on = items[i], 58+(i-st)*58, i==msel
-      rr(14,ry,W-28,50,8,0,on and 3 or 1)
+      local iv,hi = on and D.dark, it.hi==true
+      if on then
+        R.fill,R.thickness,R.color = true,1,"light_gray"
+        G:round_rect(14,ry,W-28,50,8,R)
+      else
+        rr(14,ry,W-28,50,8,0,1)
+      end
       local pw = mw(it.p,S,1)+14
-      rr(W-24-pw,ry+14,pw,22,6,(it.hi or on) and 1 or 0,1)
-      tx(W-17-pw,ry+15,it.p,S,1,nil,nil,it.hi or on)
-      tx(24,ry+6,it.t,M,1,nil,W-64-pw)
-      tx(24,ry+29,it.s,S,0,nil,W-64-pw)
+      rr(W-24-pw,ry+14,pw,22,6,hi and 1 or 0,1,iv)
+      tx(W-17-pw,ry+15,it.p,S,1,nil,nil,hi~=iv)
+      tx(24,ry+6,it.t,M,1,nil,W-64-pw,iv)
+      tx(24,ry+29,it.s,S,0,nil,W-64-pw,iv)
     end
   end
   ln(14,H-34,W-14,H-34,1)
@@ -270,8 +276,14 @@ function on_draw(x,g)
   local pw = (W-28-gap*4)//5
   for i=1,5 do
     local px,on = 14+(i-1)*(pw+gap), i==bsel
-    rr(px,py,pw,ph,8,on and 1 or 0,on and 2 or 1)
-    tx(px+pw//2,py+11,lbls[i],S,1,C,pw-6,on)
+    if on then
+      R.fill,R.thickness,R.color = true,1,"light_gray"
+      G:round_rect(px,py,pw,ph,8,R)
+      rr(px,py,pw,ph,8,0,2)
+    else
+      rr(px,py,pw,ph,8,0,1)
+    end
+    tx(px+pw//2,py+11,lbls[i],S,1,C,pw-6,on and D.dark)
   end
 
   ln(14,H-36,W-14,H-36,1)

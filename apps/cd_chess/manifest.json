@@ -1,7 +1,7 @@
 {
   "app_id": "cd_chess",
   "display_name": "Tactics Chess",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "CrossDeck",
   "description": "Crisp e-ink chess tactics trainer with mate puzzles, hints & rating tracker",
   "entry": "index.lua",

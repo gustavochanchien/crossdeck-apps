@@ -192,20 +192,19 @@ function B.draw(ctx, g, ui, app, st, scr)
         st.prevKind == "starred" and "Press Right on any manga to star it." or "Try another search query.")
     else
       st.lSel = ui.drawList(g, W, H, rows, st.lSel, 58, 62, function(r, y, rw, bh, on)
-        local col = on and 0 or 1
-        ui.rr(g, 14, y, rw, bh, 8, on and 1 or 0, on and 2 or 1)
+        ui.rr(g, 14, y, rw, bh, 8, on and 1 or 0, 1, on and "light_gray" or 1)
         if r.k == "m" then
           local m = r.m
           local starred = app.starIdx(ctx, m.id) ~= nil
           local pt = starred and "STAR" or ">"
           local pw = ui.mw(g, pt, "small", 1) + 14
-          ui.pill(g, 14 + rw - pw - 10, y + 15, pt, starred, on)
+          ui.pill(g, 14 + rw - pw - 10, y + 15, pt, starred, false)
           local tw = mx(60, rw - pw - 32)
-          ui.tx(g, 24, y + 7, m.title, "medium", 1, nil, col, tw)
+          ui.tx(g, 24, y + 7, m.title, "medium", 1, nil, 1, tw)
           local sub = (m.year and m.year > 0 and (ts(m.year) .. " · ") or "") .. ((m.status and #m.status > 0) and m.status or "manga")
-          ui.tx(g, 24, y + 32, sub, "small", 0, nil, col, tw)
+          ui.tx(g, 24, y + 32, sub, "small", 0, nil, 1, tw)
         else
-          ui.tx(g, 14 + rw / 2, y + 14, r.k == "prev" and "< Previous 10" or "Next 10 >", "medium", 1, "center", col)
+          ui.tx(g, 14 + rw / 2, y + 14, r.k == "prev" and "< Previous 10" or "Next 10 >", "medium", 1, "center", 1)
         end
       end)
     end
@@ -219,21 +218,24 @@ function B.draw(ctx, g, ui, app, st, scr)
           or "No readable English chapters found.")
     else
       st.cSel = ui.drawList(g, W, H, cRows(st), st.cSel, 58, 56, function(r, y, rw, bh, on)
-        local col = on and 0 or 1
-        ui.rr(g, 14, y, rw, bh, 8, on and 1 or 0, (r.k == "batch" or on) and 2 or 1)
+        if on then
+          ui.rr(g, 14, y, rw, bh, 8, 1, 1, "light_gray")
+        else
+          ui.rr(g, 14, y, rw, bh, 8, 0, (r.k == "batch") and 2 or 1, 1)
+        end
         if r.k == "batch" then
-          ui.tx(g, 24, y + 12, "Batch Download / Sort / Star", "medium", 1, nil, col, rw - 96)
-          ui.pill(g, 14 + rw - ui.mw(g, "MENU", "small", 1) - 24, y + 13, "MENU", false, on)
+          ui.tx(g, 24, y + 12, "Batch Download / Sort / Star", "medium", 1, nil, 1, rw - 96)
+          ui.pill(g, 14 + rw - ui.mw(g, "MENU", "small", 1) - 24, y + 13, "MENU", false, false)
         elseif r.k == "c" then
           local c, inf = r.c, st.cLoc[r.c.id] or {}
           local pt = inf.read and "READ" or (inf.saved and "SAVED" or (c.pages .. "p"))
           local pw = ui.mw(g, pt, "small", 1) + 14
-          ui.pill(g, 14 + rw - pw - 10, y + 13, pt, inf.read or inf.saved, on)
+          ui.pill(g, 14 + rw - pw - 10, y + 13, pt, inf.read or inf.saved, false)
           local lb = (c.chapter and #c.chapter > 0) and ("Ch. " .. c.chapter) or "Oneshot"
           if c.title and #c.title > 0 then lb = lb .. " · " .. c.title end
-          ui.tx(g, 24, y + 12, lb, "medium", inf.read and 0 or 1, nil, col, mx(60, rw - pw - 32))
+          ui.tx(g, 24, y + 12, lb, "medium", (on or not inf.read) and 1 or 0, nil, 1, mx(60, rw - pw - 32))
         else
-          ui.tx(g, 14 + rw / 2, y + 12, r.k == "prev" and "< Previous 15" or "Next 15 >", "medium", 1, "center", col)
+          ui.tx(g, 14 + rw / 2, y + 12, r.k == "prev" and "< Previous 15" or "Next 15 >", "medium", 1, "center", 1)
         end
       end)
     end

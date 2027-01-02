@@ -99,7 +99,7 @@ local function doAct(x,k)
    local d,e=getJ(x,"http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode"); local la,lo,ct,rg
    if e~="No saved Wi-Fi" and e~="Wi-Fi timeout" and e~="Low memory" and e~="No Wi-Fi" and e~="No net" then
     if d and d.status=="success" and tn(d.lat) then la,lo,ct,rg=tn(d.lat),tn(d.lon),d.city,d.region or d.countryCode
-    else local d2,e2=getJ(x,"https://ipwho.is/"); e=e2 or e
+    else local d2,e2=getJ(x,"http://ipwho.is/"); e=e2 or e
      if d2 and d2.success~=false and tn(d2.latitude) then la,lo,ct,rg=tn(d2.latitude),tn(d2.longitude),d2.city,d2.region_code or d2.country_code end end
    end
    if la and lo then ct,rg=ts(ct or""),ts(rg or"")
@@ -140,7 +140,9 @@ function on_draw(x,g)
   tx(16,10,scr=="s" and"Weather Setup"or"Select City",L,1,nil,W-bw-40); ln(14,46,W-14,46,2)
   local vis=mx(1,(H-98)//60); local st=sS>vis and(sS-vis+1) or 1
   for i=st,mn(n,st+vis-1) do
-   local ry,on=58+(i-st)*60,i==sS; rr(14,ry,W-28,52,8,on and 1 or 0,1)
+   local ry,on=58+(i-st)*60,i==sS
+   if on then R.fill,R.thickness,R.color=true,1,"light_gray"; G:round_rect(14,ry,W-28,52,8,R)
+   else rr(14,ry,W-28,52,8,0,1) end
    local t1,t2,pv,hi
    if scr=="s" then
     if i==1 then t1,t2,pv="Auto IP Locate",#cfg.city>0 and cfg.city or"Via Wi-Fi","LOCATE"
@@ -150,8 +152,9 @@ function on_draw(x,g)
     elseif i==5 then t1,t2,pv,hi="Lockscreen",lk and"Active"or"Off",lk and"ON"or"OFF",lk
     else t1,t2,pv="Refresh Now","Sync 7d","SYNC"end
    else local c=cts[i]; t1,t2,pv=c.city,sf("%.2f,%.2f",c.lat,c.lon),"PICK"end
-   local pw=mw(pv,S,1)+14; rr(W-24-pw,ry+15,pw,22,6,hi and 1 or 0,1,on)
-   tx(W-17-pw,ry+16,pv,S,1,nil,nil,hi~=on); tx(24,ry+6,t1,M,1,nil,W-64-pw,on); tx(24,ry+30,t2,S,0,nil,W-64-pw,on)
+   local iv,hb=on and cfg.dark,hi==true
+   local pw=mw(pv,S,1)+14; rr(W-24-pw,ry+15,pw,22,6,hb and 1 or 0,1,iv)
+   tx(W-17-pw,ry+16,pv,S,1,nil,nil,hb~=iv); tx(24,ry+6,t1,M,1,nil,W-64-pw,iv); tx(24,ry+30,t2,S,0,nil,W-64-pw,iv)
   end
  else
   local td,deg=dk(x.clock and x.clock:now()),"°"..cfg.unit
@@ -195,8 +198,10 @@ function on_draw(x,g)
   end
   local abw=(W-52)//4
   for k=1,4 do
-   local px,on=14+(k-1)*(abw+8),k==bS; rr(px,H-80,abw,40,8,on and 1 or 0,1)
-   tx(px+abw//2,H-70,k==1 and"Refresh"or k==2 and"Setup"or k==3 and(lk and"Lock:ON"or"Lock") or(cfg.dark and"Light"or"Dark"),S,1,C,abw-8,on)
+   local px,on=14+(k-1)*(abw+8),k==bS
+   if on then R.fill,R.thickness,R.color=true,1,"light_gray"; G:round_rect(px,H-80,abw,40,8,R); rr(px,H-80,abw,40,8,0,2)
+   else rr(px,H-80,abw,40,8,0,1) end
+   tx(px+abw//2,H-70,k==1 and"Refresh"or k==2 and"Setup"or k==3 and(lk and"Lock:ON"or"Lock") or(cfg.dark and"Light"or"Dark"),S,1,C,abw-8,on and cfg.dark)
   end
  end
  ln(14,H-32,W-14,H-32,1)

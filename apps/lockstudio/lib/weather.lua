@@ -82,7 +82,7 @@ function M.locateByIp(ctx)
   end
   d = nil
   if ctx.gc then ctx:gc() end
-  local d2, err2 = getJson(ctx, "https://ipwho.is/", true)
+  local d2, err2 = getJson(ctx, "http://ipwho.is/", true)
   if d2 and d2.success ~= false then
     local lat, lon = tonumber(d2.latitude), tonumber(d2.longitude)
     if lat and lon then

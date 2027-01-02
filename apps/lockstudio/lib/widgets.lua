@@ -28,27 +28,36 @@ function ui.card(g, x, y, w, h, title, badge)
   end
 end
 
+local loadedBank = nil
+
+local function unloadBank(ctx, bank)
+  if bank and ctx.unload then ctx:unload(bank) end
+end
+
 local function unloadAll(ctx)
   if ctx.unload then
     ctx:unload("lib/weather")
     ctx:unload("lib/w_reading")
     ctx:unload("lib/w_sys")
   end
+  loadedBank = nil
 end
 
 local function drawOne(ctx, g, id, x, y, w, h, cfg, now)
-  unloadAll(ctx)
+  local bank = (id == "weather") and "lib/weather" or ((id == "reading") and "lib/w_reading" or "lib/w_sys")
+  if loadedBank and loadedBank ~= bank then
+    unloadBank(ctx, loadedBank)
+    loadedBank = nil
+  end
+  local m = require(bank)
+  loadedBank = bank
   if id == "weather" then
-    local m = require("lib/weather")
     m.drawCard(ctx, g, x, y, w, h, cfg, now, ui)
   elseif id == "reading" then
-    local m = require("lib/w_reading")
     m.draw(ctx, g, x, y, w, h, cfg, now, ui)
-  else
-    local m = require("lib/w_sys")
-    if m[id] then m[id](ctx, g, x, y, w, h, cfg, now, ui) end
+  elseif m[id] then
+    m[id](ctx, g, x, y, w, h, cfg, now, ui)
   end
-  unloadAll(ctx)
 end
 
 function M.render(ctx, g, cfg, isPreview)
@@ -98,6 +107,7 @@ function M.render(ctx, g, cfg, isPreview)
     local hint = "PREVIEW - Press Back or Tap to return"
     g:text(math.floor((sw - g:measure(hint, { font = "small", bold = true })) / 2), sh - 24, hint, { font = "small", bold = true, color = ui.fg })
   end
+  unloadAll(ctx)
 end
 
 return M

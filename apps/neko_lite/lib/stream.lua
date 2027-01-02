@@ -301,10 +301,11 @@ function S.draw(ctx, g, ui)
     st.endSel = math.max(1, math.min(#acts, st.endSel))
     for i, a in ipairs(acts) do
       local y, on = by + 142 + (i - 1) * 60, (i == st.endSel)
-      ui.rr(g, bx, y, bw, 50, 8, on and 1 or 0, on and 2 or 1)
+      ui.rr(g, bx, y, bw, 50, 8, on and 1 or 0, 1, on and "light_gray" or 1)
+      if on then ui.rr(g, bx, y, bw, 50, 8, 0, 1, 1) end
       local pw = ui.mw(g, a.v, "small", 1) + 14
-      ui.pill(g, bx + bw - pw - 12, y + 14, a.v, false, on)
-      ui.tx(g, bx + 16, y + 13, a.t, "medium", 1, nil, on and 0 or 1, bw - pw - 36)
+      ui.pill(g, bx + bw - pw - 12, y + 14, a.v, false, false)
+      ui.tx(g, bx + 16, y + 13, a.t, "medium", 1, nil, 1, bw - pw - 36)
     end
     ui.ftr(g, W, H, "OK: Select · Left: Last Page · Back: Chapters")
     return

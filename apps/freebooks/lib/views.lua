@@ -49,8 +49,13 @@ function M.draw(ctx, g, u, st)
     for i, gr in ipairs(M.GROUPS) do
       local tw = u.mw(gr.l, S, 1) + 20
       local act = (i == st.gIdx)
-      u.rr(x, 54, tw, 28, 7, act and 1 or 0, 1)
-      u.tx(x + 10, 58, gr.l, S, 1, nil, nil, act)
+      if act then
+        g:round_rect(x, 54, tw, 28, 7, { fill = true, color = "light_gray" })
+        u.rr(x, 54, tw, 28, 7, 0, 2)
+      else
+        u.rr(x, 54, tw, 28, 7, 0, 1)
+      end
+      u.tx(x + 10, 58, gr.l, S, 1)
       boxes[i] = { x = x, w = tw }
       x = x + tw + 8
     end

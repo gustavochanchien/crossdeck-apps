@@ -88,8 +88,9 @@ end
 
 local function draw_btn(g, x, y, w, h, label, focused)
   if focused then
-    g:round_rect(x, y, w, h, 8, { fill = true, color = 1 })
-    g:text(x + w // 2, y + h // 2, label, { font = "medium", align = "center", valign = "middle", color = 0, bold = true })
+    g:round_rect(x, y, w, h, 8, { fill = true, color = "light_gray" })
+    g:round_rect(x, y, w, h, 8, { thickness = 2, color = 1 })
+    g:text(x + w // 2, y + h // 2, label, { font = "medium", align = "center", valign = "middle", color = 1, bold = true })
   else
     g:round_rect(x, y, w, h, 8, { thickness = 2 })
     g:text(x + w // 2, y + h // 2, label, { font = "medium", align = "center", valign = "middle", bold = true })
@@ -152,8 +153,9 @@ function on_draw(ctx, g)
       local bx = 76 + (c - 1) * 86
       local focused = (slot_sel == c)
       if focused then
-        g:round_rect(bx, edit_y, 70, 56, 8, { fill = true, color = 1 })
-        g:text(bx + 35, edit_y + 28, SYMS[guess[c]], { font = "large", align = "center", valign = "middle", color = 0, bold = true })
+        g:round_rect(bx, edit_y, 70, 56, 8, { fill = true, color = "light_gray" })
+        g:round_rect(bx, edit_y, 70, 56, 8, { thickness = 2, color = 1 })
+        g:text(bx + 35, edit_y + 28, SYMS[guess[c]], { font = "large", align = "center", valign = "middle", color = 1, bold = true })
       else
         g:round_rect(bx, edit_y, 70, 56, 8, { thickness = 2 })
         g:text(bx + 35, edit_y + 28, SYMS[guess[c]], { font = "large", align = "center", valign = "middle", bold = true })

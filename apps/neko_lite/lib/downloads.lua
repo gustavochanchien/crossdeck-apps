@@ -226,14 +226,13 @@ function DL.draw(ctx, g, ui)
       for i = start, math.min(rows, start + vis - 1) do
         local s = st.series[i]
         local ry, on = top + (i - start) * rh, (i == st.sel)
-        local col = on and 0 or 1
-        ui.rr(g, 14, ry, rw, rh - 8, 8, on and 1 or 0, on and 2 or 1)
+        ui.rr(g, 14, ry, rw, rh - 8, 8, on and 1 or 0, 1, on and "light_gray" or 1)
         local pTxt = s.read .. "/" .. s.total .. " read"
         local pw = ui.mw(g, pTxt, "small", 1) + 14
-        ui.pill(g, 14 + rw - pw - 10, ry + 15, pTxt, s.read == s.total, on)
+        ui.pill(g, 14 + rw - pw - 10, ry + 15, pTxt, s.read == s.total, false)
         local tw = math.max(60, rw - pw - 32)
-        ui.tx(g, 24, ry + 7, s.name, "medium", 1, nil, col, tw)
-        ui.tx(g, 24, ry + 32, s.total .. (s.total == 1 and " ch · " or " chs · ") .. fmtMb(s.bytes), "small", 0, nil, col, tw)
+        ui.tx(g, 24, ry + 7, s.name, "medium", 1, nil, 1, tw)
+        ui.tx(g, 24, ry + 32, s.total .. (s.total == 1 and " ch · " or " chs · ") .. fmtMb(s.bytes), "small", 0, nil, 1, tw)
       end
       if hasS then ui.scroll(g, W, top, vis, rh, rows, start) end
       ui.ftr(g, W, H, "OK: Chapters · Right: Series Actions · Back: Home")
@@ -254,14 +253,13 @@ function DL.draw(ctx, g, ui)
       for i = start, math.min(rows, start + vis - 1) do
         local ch = st.chapters[i]
         local ry, on = top + (i - start) * rh, (i == st.chSel)
-        local col = on and 0 or 1
-        ui.rr(g, 14, ry, rw, rh - 8, 8, on and 1 or 0, on and 2 or 1)
+        ui.rr(g, 14, ry, rw, rh - 8, 8, on and 1 or 0, 1, on and "light_gray" or 1)
         local pTxt = ch.is_read and "READ" or "NEW"
         local pw = ui.mw(g, pTxt, "small", 1) + 14
-        ui.pill(g, 14 + rw - pw - 10, ry + 13, pTxt, ch.is_read, on)
+        ui.pill(g, 14 + rw - pw - 10, ry + 13, pTxt, ch.is_read, false)
         local tw = math.max(60, rw - pw - 32)
-        ui.tx(g, 24, ry + 11, ch.label, "medium", ch.is_read and 0 or 1, nil, col, tw - 66)
-        ui.tx(g, 14 + rw - pw - 18, ry + 14, fmtMb(ch.size), "small", 0, "right", col)
+        ui.tx(g, 24, ry + 11, ch.label, "medium", (on or not ch.is_read) and 1 or 0, nil, 1, tw - 66)
+        ui.tx(g, 14 + rw - pw - 18, ry + 14, fmtMb(ch.size), "small", 0, "right", 1)
       end
       if hasS then ui.scroll(g, W, top, vis, rh, rows, start) end
       ui.ftr(g, W, H, "OK: Read Now · Right: Actions · Back: Series")

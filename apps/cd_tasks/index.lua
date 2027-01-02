@@ -178,7 +178,9 @@ function on_draw(ctx,g)
     local nm=D.lists[i].name; local tw=mw(g,nm,"small",1)+18
     if x+tw>maxX-12 then tx(g,maxX-10,58,">","small",1); break end
     local act=(i==D.active)
-    rr(g,x,54,tw,28,7,act and 1 or 0,1); tx(g,x+9,58,nm,"small",1,nil,act and 0 or 1)
+    if act then rr(g,x,54,tw,28,7,1,1,"light_gray"); rr(g,x,54,tw,28,7,0,2,1)
+    else rr(g,x,54,tw,28,7,0,1,1) end
+    tx(g,x+9,58,nm,"small",1,nil,1)
     tabs[#tabs+1]={i=i,x=x,w=tw}; x=x+tw+7
   end
 
@@ -188,28 +190,29 @@ function on_draw(ctx,g)
   local top,rh,vis=lGeom(); local hasS=(rows>vis)
   local rW,st=W-(hasS and 36 or 28),(sel>vis) and (sel-vis+1) or 1
   for r=st,math.min(rows,st+vis-1) do
-    local ry,bh,on=top+(r-st)*rh,rh-8,(r==sel); local col=on and 0 or 1
+    local ry,bh,on=top+(r-st)*rh,rh-8,(r==sel)
     if r==1 then
-      rr(g,14,ry,rW,bh,8,on and 1 or 0,2); tx(g,26,ry+12,"+ New Task","medium",1,nil,col)
-      tx(g,14+rW-12,ry+14,(#D.lists>1) and "< List >" or "OK to add","small",0,"right",col)
+      if on then rr(g,14,ry,rW,bh,8,1,1,"light_gray") else rr(g,14,ry,rW,bh,8,0,2,1) end
+      tx(g,26,ry+12,"+ New Task","medium",1,nil,1)
+      tx(g,14+rW-12,ry+14,(#D.lists>1) and "< List >" or "OK to add","small",0,"right",1)
     elseif r==rows then
       local lk=isLk(ctx); local lt=lk and "LOCK ON" or "MENU"
-      rr(g,14,ry,rW,bh,8,on and 1 or 0,1); tx(g,26,ry+12,"List & Lockscreen Options","medium",on and 1 or 0,nil,col)
-      pill(g,14+rW-mw(g,lt,"small",1)-24,ry+13,lt,lk,on)
+      rr(g,14,ry,rW,bh,8,on and 1 or 0,1,on and "light_gray" or 1); tx(g,26,ry+12,"List & Lockscreen Options","medium",on and 1 or 0,nil,1)
+      pill(g,14+rW-mw(g,lt,"small",1)-24,ry+13,lt,lk,false)
     else
       local it=its[r-1]
-      rr(g,14,ry,rW,bh,8,on and 1 or 0,1); rr(g,24,ry+13,22,22,4,0,2,col)
-      if it.d then g:polyline({{29,ry+24},{33,ry+29},{41,ry+19}},{thickness=2,color=col}) end
+      rr(g,14,ry,rW,bh,8,on and 1 or 0,1,on and "light_gray" or 1); rr(g,24,ry+13,22,22,4,0,2,1)
+      if it.d then g:polyline({{29,ry+24},{33,ry+29},{41,ry+19}},{thickness=2,color=1}) end
       local rx=14+rW-10
-      if on then tx(g,rx,ry+14,">","small",1,"right",col); rx=rx-14 end
+      if on then tx(g,rx,ry+14,">","small",1,"right",1); rx=rx-14 end
       if it.r=="daily" or it.r=="weekly" then
         local rl=(it.r=="daily") and "Daily" or "Weekly"
-        rx=rx-(mw(g,rl,"small",1)+14); pill(g,rx,ry+13,rl,false,on); rx=rx-6
+        rx=rx-(mw(g,rl,"small",1)+14); pill(g,rx,ry+13,rl,false,false); rx=rx-6
       end
-      if it.p==1 then rx=rx-(mw(g,"!","small",1)+14); pill(g,rx,ry+13,"!",true,on); rx=rx-6 end
+      if it.p==1 then rx=rx-(mw(g,"!","small",1)+14); pill(g,rx,ry+13,"!",true,false); rx=rx-6 end
       local mtw=math.max(40,rx-58)
-      tx(g,56,ry+12,it.t,"medium",it.d and 0 or 1,nil,col,mtw)
-      if it.d then g:line(56,ry+24,56+math.min(mtw,mw(g,it.t,"medium",0)),ry+24,{thickness=1,color=col}) end
+      tx(g,56,ry+12,it.t,"medium",(on or not it.d) and 1 or 0,nil,1,mtw)
+      if it.d then g:line(56,ry+24,56+math.min(mtw,mw(g,it.t,"medium",0)),ry+24,{thickness=1,color=1}) end
     end
   end
   if hasS then
@@ -232,10 +235,10 @@ function on_draw(ctx,g)
     local sst=(sSel>sv) and (sSel-sv+1) or 1
     for i=sst,math.min(#acts,sst+sv-1) do
       local a,ay,on=acts[i],by+54+(i-sst)*srh,(i==sSel)
-      rr(g,bx+12,ay,bw-24,srh-6,7,on and 1 or 0,1)
+      rr(g,bx+12,ay,bw-24,srh-6,7,on and 1 or 0,1,on and "light_gray" or 1)
       local vw=mw(g,a.v,"small",1)+14
-      pill(g,bx+bw-22-vw,ay+8,a.v,a.hi==true,on)
-      tx(g,bx+22,ay+7,a.t,"medium",on and 1 or 0,nil,on and 0 or 1,bw-48-vw)
+      pill(g,bx+bw-22-vw,ay+8,a.v,a.hi==true,false)
+      tx(g,bx+22,ay+7,a.t,"medium",on and 1 or 0,nil,1,bw-48-vw)
     end
   end
 end

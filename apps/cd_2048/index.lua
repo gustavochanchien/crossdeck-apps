@@ -281,8 +281,11 @@ function on_draw(ctx, g)
     for i = 1, 3 do
       local iy = my + 58 + (i - 1) * 54
       local act = (i == msel)
-      g:round_rect(mx + 18, iy, mw - 36, 44, 8, act and { fill = true, color = 1 } or { thickness = 2 })
-      g:text(mx + mw // 2, iy + 11, items[i], { font = "medium", bold = act, align = "center", color = act and 0 or 1 })
+      if act then
+        g:round_rect(mx + 18, iy, mw - 36, 44, 8, { fill = true, color = "light_gray" })
+      end
+      g:round_rect(mx + 18, iy, mw - 36, 44, 8, { thickness = 2, color = 1 })
+      g:text(mx + mw // 2, iy + 11, items[i], { font = "medium", bold = act, align = "center", color = 1 })
     end
   end
 end

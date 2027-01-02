@@ -222,9 +222,14 @@ function on_draw(ctx, g)
   local pw = (W - 60) // 4
   for i = 1, 4 do
     local px, act = 18 + (i - 1) * (pw + 8), (i == sel)
-    g:round_rect(px, by, pw, 54, 8, act and { fill = true, color = fg } or { thickness = 2, color = fg })
-    local tc = act and bg or fg
-    txt(g, px + pw // 2, by + 7, pills[i][1], "small", false, "center", tc)
+    if act then
+      g:round_rect(px, by, pw, 54, 8, { fill = true, color = "light_gray" })
+      g:round_rect(px, by, pw, 54, 8, { thickness = 2, color = fg })
+    else
+      g:round_rect(px, by, pw, 54, 8, { thickness = 1, color = fg })
+    end
+    local tc = act and 1 or fg
+    txt(g, px + pw // 2, by + 7, pills[i][1], "small", act, "center", tc)
     txt(g, px + pw // 2, by + 28, pills[i][2], "small", true, "center", tc)
   end
   txt(g, W // 2, H - 30, "Up/Down: Style  ·  Left/Right: Option  ·  OK: Apply  ·  Back", "small", false, "center", fg)

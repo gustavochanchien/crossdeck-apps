@@ -198,10 +198,11 @@ function on_draw(ctx, g)
         local focused = (kr == r and (kc == c or (r == 6 and c == 4 and kc == 5)))
         local lbl = KEYS[r][c]
         if focused then
-          g:round_rect(x, y, w, CH, 8, { fill = true, color = 1 })
-          g:text(x + w // 2, y + CH // 2, lbl, { font = "medium", align = "center", valign = "middle", color = 0, bold = true })
+          g:round_rect(x, y, w, CH, 8, { fill = true, color = "light_gray" })
+          g:round_rect(x, y, w, CH, 8, { thickness = 2, color = 1 })
+          g:text(x + w // 2, y + CH // 2, lbl, { font = "medium", align = "center", valign = "middle", color = 1, bold = true })
         else
-          g:round_rect(x, y, w, CH, 8, { thickness = (lbl == "=") and 3 or 2 })
+          g:round_rect(x, y, w, CH, 8, { thickness = (lbl == "=") and 3 or 1 })
           g:text(x + w // 2, y + CH // 2, lbl, { font = "medium", align = "center", valign = "middle", bold = (lbl == "=") })
         end
       end

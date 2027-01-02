@@ -116,10 +116,11 @@ end
 
 local function draw_btn(g, x, y, w, h, label, focused)
   if focused then
-    g:round_rect(x, y, w, h, 8, { fill = true, color = 1 })
-    g:text(x + w // 2, y + h // 2, label, { font = "small", align = "center", valign = "middle", color = 0, bold = true })
+    g:round_rect(x, y, w, h, 8, { fill = true, color = "light_gray" })
+    g:round_rect(x, y, w, h, 8, { thickness = 2, color = 1 })
+    g:text(x + w // 2, y + h // 2, label, { font = "small", align = "center", valign = "middle", color = 1, bold = true })
   else
-    g:round_rect(x, y, w, h, 8, { thickness = 2 })
+    g:round_rect(x, y, w, h, 8, { thickness = 1 })
     g:text(x + w // 2, y + h // 2, label, { font = "small", align = "center", valign = "middle", bold = true })
   end
 end
