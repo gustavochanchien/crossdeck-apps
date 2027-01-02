@@ -241,30 +241,29 @@ local function urlEnc(ctx, s)
   return tostring(s):gsub("([^%w%-_%.~])", function(c) return string.format("%%%02X", c:byte()) end)
 end
 
-function M.search(ctx, query, offset)
+function M.mangaReq(ctx, kind, query, offset)
   offset = math.max(0, math.floor(tonumber(offset) or 0))
-  local q = tostring(query or ""):gsub("^%s+", ""):gsub("%s+$", "")
-  local url = "https://api.mangadex.org/manga?limit=10&offset=" .. offset
-    .. "&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true"
-    .. "&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive"
-    .. "&order%5Brelevance%5D=desc&title=" .. urlEnc(ctx, q)
-  local d, err = apiGet(ctx, url, MANGA_FILTER, 10)
-  if not d then return nil, err end
-  return parseMangaList(d, offset)
+  local url
+  if kind == "search" then
+    local q = tostring(query or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    url = "https://api.mangadex.org/manga?limit=10&offset=" .. offset
+      .. "&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true"
+      .. "&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive"
+      .. "&order%5Brelevance%5D=desc&title=" .. urlEnc(ctx, q)
+  else
+    local ord = (kind == "latest") and "order%5BlatestUploadedChapter%5D=desc" or "order%5BfollowedCount%5D=desc"
+    url = "https://api.mangadex.org/manga?limit=10&offset=" .. offset
+      .. "&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true"
+      .. "&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&" .. ord
+  end
+  return { url = url, headers = M.HEADERS, json_filter = MANGA_FILTER, max_items = 10 }
 end
 
-function M.popular(ctx, offset, mode)
-  offset = math.max(0, math.floor(tonumber(offset) or 0))
-  local ord = (mode == "latest") and "order%5BlatestUploadedChapter%5D=desc" or "order%5BfollowedCount%5D=desc"
-  local url = "https://api.mangadex.org/manga?limit=10&offset=" .. offset
-    .. "&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true"
-    .. "&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&" .. ord
-  local d, err = apiGet(ctx, url, MANGA_FILTER, 10)
-  if not d then return nil, err end
-  return parseMangaList(d, offset)
+function M.parseMangaList(d, offset)
+  return parseMangaList(d, math.max(0, math.floor(tonumber(offset) or 0)))
 end
 
-function M.chapters(ctx, mangaId, offset, order)
+function M.chaptersReq(mangaId, offset, order)
   if not M.isUuid(mangaId) then return nil, "Invalid manga ID" end
   offset = math.max(0, math.floor(tonumber(offset) or 0))
   local ord = (order == "asc") and "asc" or "desc"
@@ -272,8 +271,11 @@ function M.chapters(ctx, mangaId, offset, order)
     .. "/feed?translatedLanguage%5B%5D=en&includeEmptyPages=0&includeExternalUrl=0"
     .. "&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive"
     .. "&order%5Bchapter%5D=" .. ord .. "&limit=15&offset=" .. offset
-  local d, err = apiGet(ctx, url, FEED_FILTER, 15)
-  if not d then return nil, err end
+  return { url = url, headers = M.HEADERS, json_filter = FEED_FILTER, max_items = 15 }
+end
+
+function M.parseChapters(d, offset)
+  offset = math.max(0, math.floor(tonumber(offset) or 0))
   local out = {}
   local arr = type(d.data) == "table" and d.data or {}
   for _, row in ipairs(arr) do
@@ -291,17 +293,56 @@ function M.chapters(ctx, mangaId, offset, order)
       end
     end
   end
-  local reason = nil
-  if #out == 0 and offset == 0 then
+  return { items = out, total = tonumber(d.total) or #out, offset = offset, reason = (#out == 0 and offset == 0) and "empty" or nil }
+end
+
+function M.formatWebErr(res)
+  if not res then return "No response from MangaDex" end
+  if res.cancelled then return "Cancelled" end
+  local e = res.error
+  if e == "no_saved_wifi" then return "No saved Wi-Fi (set in Settings)" end
+  if e == "wifi_timeout" then return "Wi-Fi connection timed out" end
+  if e == "no_network" or e == "no_wifi" then return "No Wi-Fi connection" end
+  if e == "low_memory" or e == "low_memory_tls" then return "Low RAM (TLS); retry" end
+  if e == "low_memory_wifi" then return "Low RAM (Wi-Fi); retry" end
+  if e == "low_memory_body" then return "Low RAM (HTTP); retry" end
+  if e == "low_memory_json" then return "Low RAM (JSON); retry" end
+  local st = tonumber(res.status) or 0
+  if st == 429 then return "Rate-limited (429). Wait & retry." end
+  if not res.ok or st < 200 or st >= 300 then
+    return optStr(e) or (st > 0 and ("HTTP " .. tostring(st)) or "MangaDex request failed")
+  end
+  return nil
+end
+
+function M.search(ctx, query, offset)
+  local req = M.mangaReq(ctx, "search", query, offset)
+  local d, err = apiGet(ctx, req.url, req.json_filter, req.max_items)
+  if not d then return nil, err end
+  return M.parseMangaList(d, offset)
+end
+
+function M.popular(ctx, offset, mode)
+  local req = M.mangaReq(ctx, mode or "popular", "", offset)
+  local d, err = apiGet(ctx, req.url, req.json_filter, req.max_items)
+  if not d then return nil, err end
+  return M.parseMangaList(d, offset)
+end
+
+function M.chapters(ctx, mangaId, offset, order)
+  local req, rerr = M.chaptersReq(mangaId, offset, order)
+  if not req then return nil, rerr end
+  local d, err = apiGet(ctx, req.url, req.json_filter, req.max_items)
+  if not d then return nil, err end
+  local parsed = M.parseChapters(d, offset)
+  if #parsed.items == 0 and (tonumber(offset) or 0) == 0 then
     local pUrl = "https://api.mangadex.org/manga/" .. mangaId .. "/feed?translatedLanguage%5B%5D=en&limit=1"
     local pd = apiGet(ctx, pUrl, TOTAL_FILTER, 1)
     if pd and (tonumber(pd.total) or 0) > 0 then
-      reason = "external_only"
-    else
-      reason = "empty"
+      parsed.reason = "external_only"
     end
   end
-  return { items = out, total = tonumber(d.total) or #out, offset = offset, reason = reason }
+  return parsed
 end
 
 function M.atHome(ctx, chapterId)

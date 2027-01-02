@@ -89,6 +89,17 @@ local function runNet(ctx,msg,fn)
   if ctx.after then ctx:after(30,go) else go() end
 end
 
+local MANGA_FILTER={result=true,total=true,data={{id=true,type=true,attributes={title=true,altTitles={{en=true}},year=true,status=true}}}}
+local FEED_FILTER={result=true,total=true,data={{id=true,type=true,attributes={volume=true,chapter=true,title=true,pages=true,externalUrl=true}}}}
+local MD_HDR={["User-Agent"]="CrossDeck-NekoLite/1.0",["Accept"]="application/json"}
+local function urlEnc(ctx,s)
+  if ctx.url and ctx.url.encode then return ctx.url:encode(ts(s)) end
+  return ts(s):gsub("([^%w%-_%.~])",function(c) return string.format("%%%02X",c:byte()) end)
+end
+local function isUuid(id)
+  return type(id)=="string" and #id==36 and id:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")~=nil
+end
+
 function app.loadManga(ctx,kind,q,off)
   B.prevKind=kind
   if kind=="starred" then
@@ -96,6 +107,24 @@ function app.loadManga(ctx,kind,q,off)
     scr="manga_list"; app.unload(ctx,"lib/browse","lib/ui"); ctx:invalidate(); return
   end
   local lb=(kind=="search") and ('Searching "'..q..'"...') or (kind=="latest" and "Loading latest..." or "Loading popular...")
+  if ctx.web and ctx.web.fetch then
+    local o=math.max(0,fl(tonumber(off) or 0))
+    local url
+    if kind=="search" then
+      local sq=ts(q or ""):gsub("^%s+",""):gsub("%s+$","")
+      url="https://api.mangadex.org/manga?limit=10&offset="..o.."&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&order%5Brelevance%5D=desc&title="..urlEnc(ctx,sq)
+    else
+      local ord=(kind=="latest") and "order%5BlatestUploadedChapter%5D=desc" or "order%5BfollowedCount%5D=desc"
+      url="https://api.mangadex.org/manga?limit=10&offset="..o.."&availableTranslatedLanguage%5B%5D=en&hasAvailableChapters=true&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&"..ord
+    end
+    ctx.state._w={op="manga",kind=kind,q=q or "",off=o,prevScr=scr,sel=sel}
+    local ok,err=ctx.web:fetch({
+      tag="manga",url=url,headers=MD_HDR,json_filter=MANGA_FILTER,
+      max_items=10,parse_json=true,timeout_ms=20000,label=lb,keep_wifi=false,
+    })
+    if not ok then ctx.state._w=nil; ctx.dialog:toast("Busy: "..ts(err)) end
+    return
+  end
   runNet(ctx,lb,function()
     local md=require("lib/mangadex")
     local res,err=(kind=="search") and md.search(ctx,q,off) or md.popular(ctx,off,kind)
@@ -107,6 +136,19 @@ end
 
 function app.loadChapters(ctx,m,off)
   B.curM=m
+  if ctx.web and ctx.web.fetch then
+    if not m or not isUuid(m.id) then ctx.dialog:toast("Invalid manga ID"); return end
+    local o=math.max(0,fl(tonumber(off) or 0))
+    local ord=(ctx.state.settings.ch_order=="asc") and "asc" or "desc"
+    local url="https://api.mangadex.org/manga/"..m.id.."/feed?translatedLanguage%5B%5D=en&includeEmptyPages=0&includeExternalUrl=0&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&order%5Bchapter%5D="..ord.."&limit=15&offset="..o
+    ctx.state._w={op="chapters",m=m,off=o,prevKind=B.prevKind,mQ=B.mQ,mOff=B.mOff,mTot=B.mTot,lSel=B.lSel,mList=B.mList,prevScr=scr}
+    local ok,err=ctx.web:fetch({
+      tag="chapters",url=url,headers=MD_HDR,json_filter=FEED_FILTER,
+      max_items=15,parse_json=true,timeout_ms=20000,label="Loading chapters...",keep_wifi=false,
+    })
+    if not ok then ctx.state._w=nil; ctx.dialog:toast("Busy: "..ts(err)) end
+    return
+  end
   runNet(ctx,"Loading chapters...",function()
     local md=require("lib/mangadex")
     local res,err=md.chapters(ctx,m.id,off,ctx.state.settings.ch_order)
@@ -114,6 +156,45 @@ function app.loadChapters(ctx,m,off)
     B.cList,B.cTot,B.cOff,B.cRsn,B.cLoc=res.items,res.total,res.offset,res.reason,{}
     B.cSel=(#B.cList>0) and 2 or 1; scr="chapters"
   end)
+end
+
+function on_web_result(ctx,res)
+  initState(ctx)
+  local w=ctx.state._w
+  ctx.state._w=nil
+  local md=require("lib/mangadex")
+  local err=md.formatWebErr(res)
+  if err then
+    md=nil; app.unload(ctx,"lib/ui")
+    if w and w.prevScr=="home" then scr="home"; sel=w.sel or sel end
+    ctx.dialog:toast(err)
+    ctx:invalidate()
+    return
+  end
+  local d=type(res.json)=="table" and res.json or nil
+  if not d and type(res.body)=="string" and #res.body>0 then
+    local ok,parsed=pcall(ctx.json.decode,res.body)
+    if ok and type(parsed)=="table" then d=parsed end
+  end
+  if not d then
+    md=nil; app.unload(ctx,"lib/ui")
+    ctx.dialog:toast("Invalid MangaDex response")
+    ctx:invalidate()
+    return
+  end
+  if res.tag=="manga" and w then
+    local parsed=md.parseMangaList(d,w.off)
+    B.prevKind,B.mList,B.mTot,B.mOff,B.mQ=w.kind or "popular",parsed.items,parsed.total,parsed.offset,w.q or ""
+    B.lSel=1; scr="manga_list"
+  elseif res.tag=="chapters" and w then
+    local parsed=md.parseChapters(d,w.off)
+    B.curM=w.m; B.prevKind=w.prevKind or B.prevKind; B.mQ=w.mQ or ""; B.mOff=w.mOff or 0
+    B.mTot=w.mTot or 0; B.lSel=w.lSel or 1; B.mList=type(w.mList)=="table" and w.mList or {}
+    B.cList,B.cTot,B.cOff,B.cRsn,B.cLoc=parsed.items,parsed.total,parsed.offset,parsed.reason,{}
+    B.cSel=(#B.cList>0) and 2 or 1; scr="chapters"
+  end
+  md=nil; d=nil; app.unload(ctx,"lib/browse","lib/ui")
+  ctx:invalidate()
 end
 
 function app.runHome(ctx,id)

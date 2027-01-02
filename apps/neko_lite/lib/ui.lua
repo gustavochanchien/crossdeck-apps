@@ -141,7 +141,7 @@ function ui.drawMain(ctx,g,W,H,scr,sel,sSel)
     sel=ui.drawList(g,W,H,hRows(ctx),sel,62,68,function(r,y,rw,bh,on) drawCard(g,r,y,rw,bh,on) end)
     ui.ftr(g,W,H,"OK: Open · Back: Exit · MangaDex API v5")
   else
-    ui.hdr(g,W,"Settings & About","v1.0.2","Back")
+    ui.hdr(g,W,"Settings & About","v1.1.0","Back")
     local rows=sRows(ctx)
     sSel=ui.drawList(g,W,H,rows,sSel,62,68,function(r,y,rw,bh,on) drawCard(g,r,y,rw,bh,on) end)
     local iy=62+#rows*68+12; ui.rr(g,14,iy,W-28,126,9,0,1)

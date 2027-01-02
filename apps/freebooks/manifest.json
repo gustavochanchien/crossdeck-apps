@@ -3,7 +3,7 @@
   "app_id": "freebooks",
   "name": "FreeBooks",
   "display_name": "FreeBooks",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "CrossDeck",
   "category": "reading",
   "description": "Public-domain EPUBs from Gutenberg, Internet Archive, Wikisource & Standard Ebooks",

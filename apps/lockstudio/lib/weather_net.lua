@@ -61,40 +61,29 @@ local function fmtCity(city, reg, lat, lon)
   return (#city > 0) and city or string.format("%.2f,%.2f", lat, lon)
 end
 
-function M.locateByIp(ctx)
-  local d, err = getJson(ctx, "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true)
-  if isFatalNetErr(err) then return nil, err end
-  if d and d.status == "success" then
+function M.parseIpPrimary(d)
+  if type(d) == "table" and d.status == "success" then
     local lat, lon = tonumber(d.lat), tonumber(d.lon)
     if lat and lon then
-      local city = fmtCity(d.city, d.region or d.countryCode, lat, lon)
-      d = nil
-      return { lat = lat, lon = lon, city = city, mode = "ip" }, nil
+      return { lat = lat, lon = lon, city = fmtCity(d.city, d.region or d.countryCode, lat, lon), mode = "ip" }
     end
   end
-  d = nil
-  if ctx.gc then ctx:gc() end
-  local d2, err2 = getJson(ctx, "http://ipwho.is/", true)
-  if d2 and d2.success ~= false then
-    local lat, lon = tonumber(d2.latitude), tonumber(d2.longitude)
-    if lat and lon then
-      local city = fmtCity(d2.city, d2.region_code or d2.country_code, lat, lon)
-      d2 = nil
-      return { lat = lat, lon = lon, city = city, mode = "ip" }, nil
-    end
-  end
-  d2 = nil
-  return nil, err2 or err or "ip_fail"
+  return nil
 end
 
-function M.searchCity(ctx, q)
-  q = tostring(q or ""):gsub("^%s+", ""):gsub("%s+$", "")
-  if #q < 2 then return nil, "short" end
-  local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
-  local d, err = getJson(ctx, "http://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
-  if not d then return nil, err end
+function M.parseIpFallback(d)
+  if type(d) == "table" and d.success ~= false then
+    local lat, lon = tonumber(d.latitude), tonumber(d.longitude)
+    if lat and lon then
+      return { lat = lat, lon = lon, city = fmtCity(d.city, d.region_code or d.country_code, lat, lon), mode = "ip" }
+    end
+  end
+  return nil
+end
+
+function M.parseCityResults(d, q)
   local out = {}
-  if type(d.results) == "table" then
+  if type(d) == "table" and type(d.results) == "table" then
     for _, r in ipairs(d.results) do
       local lat, lon = tonumber(r.latitude), tonumber(r.longitude)
       if lat and lon then
@@ -104,21 +93,20 @@ function M.searchCity(ctx, q)
       end
     end
   end
-  d = nil
-  if ctx.gc then ctx:gc() end
-  if #out == 0 then return nil, "not_found" end
-  return out, nil
+  return out
 end
 
-function M.fetchForecast(ctx, cfg, bg)
+function M.forecastUrl(cfg)
   if not cfg.weather_lat or not cfg.weather_lon then return nil, "no_loc" end
   local days = math.max(1, math.min(14, math.floor(tonumber(cfg.weather_days) or 7)))
   local u = (cfg.weather_unit == "C") and "celsius" or "fahrenheit"
-  local url = string.format(
+  return string.format(
     "http://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=%s&forecast_days=%d&timezone=auto",
     tonumber(cfg.weather_lat), tonumber(cfg.weather_lon), u, days)
-  local d, err = getJson(ctx, url, not bg)
-  if not d then return nil, err end
+end
+
+function M.saveForecastData(ctx, cfg, d)
+  if type(d) ~= "table" then return nil, "bad_json" end
   local now = ctx.clock:now()
   local cur = type(d.current) == "table" and d.current or {}
   local dl = type(d.daily) == "table" and d.daily or {}
@@ -140,13 +128,47 @@ function M.fetchForecast(ctx, cfg, bg)
     humidity = math.floor((tonumber(cur.relative_humidity_2m) or 0) + 0.5),
     days = out,
   }
-  d, cur, dl, ts, cs, mx, mn, pm = nil, nil, nil, nil, nil, nil, nil, nil
-  if ctx.gc then ctx:gc() end
   local ok, raw = pcall(ctx.json.encode, cache)
   if ok and type(raw) == "string" then ctx.storage:write(CACHE, raw) end
-  raw = nil
-  if ctx.gc then ctx:gc() end
   return cache, nil
+end
+
+function M.locateByIp(ctx)
+  local d, err = getJson(ctx, "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true)
+  if isFatalNetErr(err) then return nil, err end
+  local loc = M.parseIpPrimary(d)
+  d = nil
+  if loc then return loc, nil end
+  if ctx.gc then ctx:gc() end
+  local d2, err2 = getJson(ctx, "http://ipwho.is/", true)
+  loc = M.parseIpFallback(d2)
+  d2 = nil
+  if loc then return loc, nil end
+  return nil, err2 or err or "ip_fail"
+end
+
+function M.searchCity(ctx, q)
+  q = tostring(q or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  if #q < 2 then return nil, "short" end
+  local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
+  local d, err = getJson(ctx, "http://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
+  if not d then return nil, err end
+  local out = M.parseCityResults(d, q)
+  d = nil
+  if ctx.gc then ctx:gc() end
+  if #out == 0 then return nil, "not_found" end
+  return out, nil
+end
+
+function M.fetchForecast(ctx, cfg, bg)
+  local url, uerr = M.forecastUrl(cfg)
+  if not url then return nil, uerr end
+  local d, err = getJson(ctx, url, not bg)
+  if not d then return nil, err end
+  local cache, cerr = M.saveForecastData(ctx, cfg, d)
+  d = nil
+  if ctx.gc then ctx:gc() end
+  return cache, cerr
 end
 
 function M.maybeAutoRefresh(ctx, cfg, hasWeather)

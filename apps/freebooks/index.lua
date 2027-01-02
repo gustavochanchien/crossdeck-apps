@@ -114,12 +114,56 @@ local function openDet(ctx,bk)
 end
 local function startDl(ctx,bk,txtOnly,resm,ret)
  local s=st(ctx)
+ if ctx.web and ctx.web.download and type(bk)=="table" then
+  local useTxt=(txtOnly==true) and type(bk.no_images_url)=="string" and #bk.no_images_url>0
+  local url=useTxt and bk.no_images_url or (bk.epub_url or"")
+  if type(url)~="string" or url:sub(1,8)~="https://" then ctx.dialog:toast("No safe HTTPS EPUB URL available"); return end
+  local okP,dest=withMod(ctx,"lib/downloads",function(d)
+   if ctx.library and ctx.library.mkdir then pcall(ctx.library.mkdir,ctx.library,d.DIR) end
+   local p=d.book_path(bk,useTxt)
+   if resm==false then d.discard_partial(ctx,p) end
+   return p
+  end)
+  if not okP or type(dest)~="string" then ctx.dialog:toast("Download path error"); return end
+  local headers={Accept="application/epub+zip,application/octet-stream,*/*"}
+  if bk.source=="standard_ebooks" and type(s.se_email)=="string" and #s.se_email>0 and ctx.base64 then
+   headers.Authorization="Basic "..ctx.base64:encode(s.se_email..":")
+  end
+  local cb={}; for _,k in ipairs({"source","id","title","author","subject","lang","epub_url","no_images_url","year","downloads","size"}) do cb[k]=bk[k] end
+  s._dl={bk=cb,ret=ret or"home"}
+  local ok,err=ctx.web:download({
+   tag="epub_dl",url=url,dest=dest,headers=headers,timeout_ms=45000,resume=(resm~=false),verify_zip=true,
+   min_bytes=2048,max_bytes=33554432,reserve_mb=16,label="Downloading "..ts(bk.title or"EPUB"):sub(1,32),keep_wifi=false,
+  })
+  if not ok then s._dl=nil; ctx.dialog:toast("Busy: "..ts(err)) end
+  return
+ end
  runAsync(ctx,resm and"Resuming EPUB..."or"Downloading EPUB...",function()
   local ok,r=withMod(ctx,"lib/downloads",function(d) return d.download(ctx,bk,{text_only=txtOnly,resume=resm,se_email=s.se_email}) end)
   scanDl(ctx); scanBdg(ctx)
   if ok and type(r)=="table" and r.ok then A.rPath,A.rBytes,dRet,A.curB,A.scr,A.sel=r.path or"",r.bytes or 0,ret or"books",bk,"done",1
   else ctx.dialog:toast((type(r)=="table" and r.error) or ts(r or"Download failed")); if A.scr=="detail" then buildDet(ctx) end end
  end)
+end
+
+function on_web_result(ctx,res)
+ local s=st(ctx); local dl=s._dl; s._dl=nil
+ scanDl(ctx)
+ if res and res.tag=="epub_dl" then
+  if res.ok then
+   A.rPath,A.rBytes,dRet,A.curB,A.scr,A.sel=res.path or"",fl(tonumber(res.bytes) or 0),(dl and dl.ret) or"home",dl and dl.bk,"done",1
+  elseif res.cancelled then
+   ctx.dialog:toast("Download paused (resumable)")
+  else
+   local code=tonumber(res.status) or 0
+   local err=res.error
+   if type(err)~="string" or #err==0 then
+    err=(code==401 or code==403) and("Unauthorized (HTTP "..code..")") or(code>0 and("Download failed (HTTP "..code..")") or"Download interrupted — reopen to resume")
+   end
+   ctx.dialog:toast(err)
+  end
+  ctx:invalidate()
+ end
 end
 local function openEpub(ctx,p)
  local ok,oOk,e=withMod(ctx,"lib/downloads",function(d) return d.open_book(ctx,p) end)

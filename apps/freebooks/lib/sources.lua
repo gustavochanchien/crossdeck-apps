@@ -241,7 +241,7 @@ function M.ensure_wifi(ctx)
     return true
   end
   if reason == "no_saved_wifi" then return false, "No saved Wi-Fi (set in Settings)" end
-  if reason == "low_memory" then return false, "Low memory for Wi-Fi — retry" end
+  if reason == "low_memory" or reason == "low_memory_wifi" then return false, "Low RAM (Wi-Fi) — retry" end
   if reason == "permission_denied" then return false, "Network permission denied" end
   return false, "Wi-Fi connection timed out"
 end
@@ -249,7 +249,9 @@ end
 local function http_error(label, status, err)
   status = tn(status) or 0
   if err == "no_network" or err == "no_wifi" then return "No Wi-Fi connection" end
-  if err == "low_memory" then return "Low memory for HTTPS — retry" end
+  if err == "low_memory" or err == "low_memory_tls" then return "Low RAM (TLS) — retry" end
+  if err == "low_memory_wifi" then return "Low RAM (Wi-Fi) — retry" end
+  if err == "low_memory_body" then return "Low RAM (HTTP) — retry" end
   if err == "timeout" then return label .. " timed out" end
   if status == 401 or status == 403 then return label .. " unauthorized (HTTP " .. status .. ")" end
   if status == 404 or status == 410 then return label .. " not found (HTTP " .. status .. ")" end

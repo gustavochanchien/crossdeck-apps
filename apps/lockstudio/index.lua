@@ -87,6 +87,37 @@ end
 
 local function startNetOp(ctx, msg, op, arg)
   if st.busy then return end
+  if ctx.web and ctx.web.fetch then
+    local cfg = st.cfg
+    local w = require("lib/weather_net")
+    local url, tag, keepWifi, savedCity = nil, nil, false, nil
+    if op == "ip" then
+      tag, url, keepWifi = "ip1", "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true
+    elseif op == "city" then
+      local q = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
+      if #q < 2 then ctx.dialog:toast(netErr("Lookup error", "short")); return end
+      local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
+      tag, url = "city", "http://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json"
+    elseif op == "pick" and arg then
+      cfg.weather_lat, cfg.weather_lon, cfg.weather_city, cfg.weather_loc_mode = arg.lat, arg.lon, arg.city, "city"
+      cfgMod.save(ctx, cfg)
+      savedCity = arg.city
+      st.screen, st.sel = "weather", 1
+      tag, url = "forecast", w.forecastUrl(cfg)
+    elseif op == "now" then
+      local u, uerr = w.forecastUrl(cfg)
+      if not u then ctx.dialog:toast(netErr("Sync error", uerr)); return end
+      tag, url = "forecast", u
+    end
+    if ctx.unload then ctx:unload("lib/weather_net") end
+    if not url then return end
+    ctx.state._w = { screen = st.screen, sel = st.sel, q = (op == "city") and arg or nil, savedCity = savedCity }
+    local ok, err = ctx.web:fetch({
+      tag = tag, url = url, parse_json = true, timeout_ms = 12000, label = msg or "Syncing weather...", keep_wifi = keepWifi,
+    })
+    if not ok then ctx.state._w = nil; ctx.dialog:toast(netErr("Error", err)) end
+    return
+  end
   st.busy, st.statusLine = true, msg
   ctx:invalidate()
   local function exec()
@@ -110,6 +141,77 @@ end
 function on_load(ctx)
   st.cfg = cfgMod.load(ctx)
   cfgMod.recordBattery(ctx)
+  local w = ctx.state and ctx.state._w
+  if type(w) == "table" and type(w.screen) == "string" then
+    st.screen, st.sel = w.screen, tonumber(w.sel) or 1
+  end
+end
+
+function on_web_result(ctx, res)
+  if not st.cfg then st.cfg = cfgMod.load(ctx) end
+  local meta = (ctx.state and ctx.state._w) or {}
+  ctx.state._w = nil
+  local cfg = st.cfg
+  if res.cancelled then
+    ctx.dialog:toast("Cancelled")
+    ctx:invalidate()
+    return
+  end
+  local w = require("lib/weather_net")
+  local d = type(res.json) == "table" and res.json or nil
+  local tag = res.tag
+  if tag == "ip1" or tag == "ip2" then
+    local loc = (res.ok and d) and ((tag == "ip1") and w.parseIpPrimary(d) or w.parseIpFallback(d)) or nil
+    if loc then
+      cfg.weather_lat, cfg.weather_lon, cfg.weather_city, cfg.weather_loc_mode = loc.lat, loc.lon, loc.city, "ip"
+      cfgMod.save(ctx, cfg)
+      local fUrl = w.forecastUrl(cfg)
+      if ctx.unload then ctx:unload("lib/weather_net") end
+      if fUrl then
+        ctx.state._w = { screen = "weather", sel = meta.sel or 1, savedCity = loc.city }
+        local ok = ctx.web:fetch({
+          tag = "forecast", url = fUrl, parse_json = true, timeout_ms = 12000,
+          label = "Syncing " .. loc.city .. "...", keep_wifi = false,
+        })
+        if ok then return end
+        ctx.state._w = nil
+      end
+      ctx.dialog:toast("Saved " .. loc.city .. " (sync pending)")
+    elseif tag == "ip1" and res.error ~= "no_saved_wifi" and res.error ~= "wifi_timeout" and res.error ~= "permission_denied" then
+      if ctx.unload then ctx:unload("lib/weather_net") end
+      ctx.state._w = { screen = meta.screen or "weather", sel = meta.sel or 1 }
+      local ok = ctx.web:fetch({
+        tag = "ip2", url = "http://ipwho.is/", parse_json = true, timeout_ms = 12000,
+        label = "Detecting location (fallback)...", keep_wifi = true,
+      })
+      if ok then return end
+      ctx.state._w = nil
+      ctx.dialog:toast(netErr("IP error", res.error or "ip_fail"))
+    else
+      if ctx.unload then ctx:unload("lib/weather_net") end
+      ctx.dialog:toast(netErr("IP error", res.error or "ip_fail"))
+    end
+  elseif tag == "city" then
+    local list = (res.ok and d) and w.parseCityResults(d, meta.q or "") or {}
+    if ctx.unload then ctx:unload("lib/weather_net") end
+    if #list > 0 then
+      st.cityResults, st.screen, st.sel = list, "city_pick", 1
+    else
+      ctx.dialog:toast(netErr("Lookup error", res.ok and "not_found" or (res.error or "http_" .. tostring(res.status or 0))))
+    end
+  elseif tag == "forecast" then
+    local c = (res.ok and d) and w.saveForecastData(ctx, cfg, d) or nil
+    if ctx.unload then ctx:unload("lib/weather_net") end
+    if meta.savedCity then
+      ctx.dialog:toast(c and ("Saved " .. meta.savedCity) or ("Saved " .. meta.savedCity .. " (sync pending)"))
+    else
+      ctx.dialog:toast(c and ("Updated " .. #c.days .. "-day forecast") or netErr("Sync error", res.error or "bad_json"))
+    end
+  else
+    if ctx.unload then ctx:unload("lib/weather_net") end
+  end
+  ctx:gc()
+  ctx:invalidate()
 end
 
 function on_draw(ctx, g)
