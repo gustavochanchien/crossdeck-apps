@@ -6,8 +6,8 @@
     {
       "id": "lockstudio",
       "title": "Lockscreen Studio",
-      "description": "Custom lockscreen builder: Weather (IP/city + midnight battery-gated sync), Reading Stats, Charge Graph, Wi-Fi, QR, HD Moon, Photo & Notes.",
-      "version": "1.0.0",
+      "description": "Custom lockscreen builder: Weather, Reading Stats, Charge Graph (hours & drain rate), Wi-Fi, QR, HD Moon, Photo, Notes & Dark Mode.",
+      "version": "1.1.1",
       "author": "CrossDeck",
       "category": "Lockscreen",
       "lockscreen": true,
@@ -135,6 +135,108 @@
         "favicon.ico",
         "index.lua",
         "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_tasks",
+      "title": "Checklists",
+      "description": "Fast CrossDeck-native e-ink checklists with multiple lists, repeat rules, priorities & live lockscreen.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_notes",
+      "title": "Quick Notes",
+      "description": "Crisp CrossDeck-native e-ink notes & scratchpad with pinned cards, offline QR sharing & live lockscreen.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_weather",
+      "title": "SkyCast Weather",
+      "description": "Offline-first CrossDeck-native weather dashboard with hourly trend, 5-day forecast, IP locate, Dark Mode & lockscreen.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_clocks",
+      "title": "TypoClock",
+      "description": "Modern e-ink clock & lockscreen with Word Clock, Swiss Minimal & Analog Bauhaus styles + Dark Mode.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_sudoku",
+      "title": "Sudoku Zen",
+      "description": "Modern CrossDeck-native 9x9 Sudoku with instant puzzle generator, inline digit picker, pencil marks & hints.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "cd_2048",
+      "title": "2048 Crisp",
+      "description": "High-contrast CrossDeck-native 2048 with tiered monochrome tiles, 1-level undo & pure arrow sliding.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
+      "id": "cd_mines",
+      "title": "Minesweeper Pro",
+      "description": "Crisp CrossDeck-native Minesweeper with 3 sizes, safe first click, auto-chord, custom 1-bit icons & fast flag mode.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
       ]
     },
     {

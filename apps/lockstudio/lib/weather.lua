@@ -30,18 +30,32 @@ local function getJson(ctx, url, interactive)
   if interactive and ctx.net.keep_wifi then ctx.net:keep_wifi(180000) end
   local st = ctx.net:status()
   if not st or not st.connected then
-    if not ctx.net:connect(12000) then return nil, "no_wifi" end
+    local okConn, reason = ctx.net:connect(15000)
+    if not okConn then return nil, tostring(reason or "no_wifi") end
     if interactive and ctx.net.keep_wifi then ctx.net:keep_wifi(180000) end
   end
+  st = nil
+  if ctx.gc then ctx:gc() end
   local resp = nil
   ctx.net:request({ url = url, method = "GET", timeout_ms = 10000 }, function(_, r) resp = r end)
   if not resp then return nil, "request_failed" end
-  if resp.error == "no_network" then return nil, "no_wifi" end
-  if not resp.ok or tonumber(resp.status or 0) ~= 200 or not resp.body or #resp.body == 0 then
-    return nil, tostring(resp.error or ("http_" .. tostring(resp.status or 0)))
+  if resp.error == "no_saved_wifi" or resp.error == "wifi_timeout" or resp.error == "low_memory" or
+     resp.error == "permission_denied" then
+    local e = resp.error; resp = nil; return nil, e
   end
-  local ok, parsed = pcall(ctx.json.decode, resp.body)
-  if not ok or type(parsed) ~= "table" then return nil, "bad_json" end
+  if resp.error == "no_network" then resp = nil; return nil, "no_wifi" end
+  local okReq, status, body, errStr = resp.ok, tonumber(resp.status or 0), resp.body, resp.error
+  resp = nil
+  if not okReq or status ~= 200 or not body or #body == 0 then
+    return nil, tostring(errStr or ("http_" .. tostring(status or 0)))
+  end
+  if ctx.gc then ctx:gc() end
+  local ok, parsed = pcall(ctx.json.decode, body)
+  body = nil
+  if ctx.gc then ctx:gc() end
+  if not ok or type(parsed) ~= "table" then
+    return nil, (not ok and tostring(parsed):find("memory", 1, true)) and "low_memory" or "bad_json"
+  end
   return parsed, nil
 end
 
@@ -52,21 +66,32 @@ local function fmtCity(city, reg, lat, lon)
 end
 
 function M.locateByIp(ctx)
-  local d, err = getJson(ctx, "https://ipwho.is/", true)
-  if err == "no_wifi" or err == "no_net" then return nil, err end
-  if d and d.success ~= false then
-    local lat, lon = tonumber(d.latitude), tonumber(d.longitude)
+  -- Try plain HTTP first (zero wolfSSL TLS ~35 KB RAM spike on ESP32-C3).
+  local d, err = getJson(ctx, "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true)
+  if err == "no_saved_wifi" or err == "wifi_timeout" or err == "low_memory" or err == "permission_denied" or
+     err == "no_wifi" or err == "no_net" then
+    return nil, err
+  end
+  if d and d.status == "success" then
+    local lat, lon = tonumber(d.lat), tonumber(d.lon)
     if lat and lon then
-      return { lat = lat, lon = lon, city = fmtCity(d.city, d.region_code or d.country_code, lat, lon), mode = "ip" }, nil
+      local city = fmtCity(d.city, d.region or d.countryCode, lat, lon)
+      d = nil
+      return { lat = lat, lon = lon, city = city, mode = "ip" }, nil
     end
   end
-  local d2, err2 = getJson(ctx, "http://ip-api.com/json/?fields=status,lat,lon,city,region,countryCode", true)
-  if d2 and d2.status == "success" then
-    local lat, lon = tonumber(d2.lat), tonumber(d2.lon)
+  d = nil
+  if ctx.gc then ctx:gc() end
+  local d2, err2 = getJson(ctx, "https://ipwho.is/", true)
+  if d2 and d2.success ~= false then
+    local lat, lon = tonumber(d2.latitude), tonumber(d2.longitude)
     if lat and lon then
-      return { lat = lat, lon = lon, city = fmtCity(d2.city, d2.region or d2.countryCode, lat, lon), mode = "ip" }, nil
+      local city = fmtCity(d2.city, d2.region_code or d2.country_code, lat, lon)
+      d2 = nil
+      return { lat = lat, lon = lon, city = city, mode = "ip" }, nil
     end
   end
+  d2 = nil
   return nil, err2 or err or "ip_fail"
 end
 
@@ -74,7 +99,7 @@ function M.searchCity(ctx, q)
   q = tostring(q or ""):gsub("^%s+", ""):gsub("%s+$", "")
   if #q < 2 then return nil, "short" end
   local enc = ctx.url and ctx.url:encode(q) or q:gsub(" ", "%%20")
-  local d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=5&language=en&format=json", true)
+  local d, err = getJson(ctx, "https://geocoding-api.open-meteo.com/v1/search?name=" .. enc .. "&count=3&language=en&format=json", true)
   if not d then return nil, err end
   local out = {}
   if type(d.results) == "table" then
@@ -87,6 +112,8 @@ function M.searchCity(ctx, q)
       end
     end
   end
+  d = nil
+  if ctx.gc then ctx:gc() end
   if #out == 0 then return nil, "not_found" end
   return out, nil
 end
@@ -121,8 +148,12 @@ function M.fetchForecast(ctx, cfg, bg)
     humidity = math.floor((tonumber(cur.relative_humidity_2m) or 0) + 0.5),
     days = out,
   }
+  d, cur, dl, ts, cs, mx, mn, pm = nil, nil, nil, nil, nil, nil, nil, nil
+  if ctx.gc then ctx:gc() end
   local ok, raw = pcall(ctx.json.encode, cache)
   if ok and type(raw) == "string" then ctx.storage:write(CACHE, raw) end
+  raw = nil
+  if ctx.gc then ctx:gc() end
   return cache, nil
 end
 

@@ -28,6 +28,13 @@ Every app in this repository is **keypress-native** (full D-pad + OK + Back navi
 | **Calculator** | `calculator` | CrossDeck | Tools | — | Arrows navigate scientific keypad, OK press key |
 | **Daily Quotes** | `dailyquotes` | CrossDeck | Lockscreen | Yes | Up/Down browse quotes, Left/Right toolbar, OK activate |
 | **QR Wallet** | `qrwallet` | CrossDeck | Lockscreen | Yes | Up/Down select card, OK view QR, Left/Right toolbar |
+| **Checklists** | `cd_tasks` | CrossDeck | Lockscreen | Yes | Up/Down select, OK toggle/add, Right actions, Left/Right lists |
+| **Quick Notes** | `cd_notes` | CrossDeck | Lockscreen | Yes | Up/Down browse, OK open/QR share/edit, Left/Right actions |
+| **SkyCast Weather** | `cd_weather` | CrossDeck | Lockscreen | Yes | Left/Right action bar, OK activate, Up/Down forecast/setup |
+| **TypoClock** | `cd_clocks` | CrossDeck | Lockscreen | Yes | Left/Right style/bar, OK toggle Dark/12h/Lockscreen |
+| **Sudoku Zen** | `cd_sudoku` | CrossDeck | Games | — | Arrows move 9×9 grid, OK inline digit picker, Down action bar |
+| **2048 Crisp** | `cd_2048` | CrossDeck | Games | — | Arrows slide tiles directly, OK Undo/New Game overlay |
+| **Minesweeper Pro** | `cd_mines` | CrossDeck | Games | — | Arrows move grid, OK reveal/chord, Hold OK or Down for Flag |
 | **Word Clock** | `wordclock` | `X3 PORT` | Lockscreen | Yes | Left/Right focus button, Up/Down cycle language, OK activate |
 | **Literary Clock** | `litclock` | `X3 PORT` | Lockscreen | Yes | Up/Down cycle quotes, Left/Right focus button, OK activate |
 | **Weather** | `weather` | `X3 PORT` | Lockscreen | Yes | Left/Right focus toolbar, Up/Down pick city, OK activate |

@@ -44,7 +44,13 @@ local function rowSum(r)
 end
 
 local function netErr(pfx, err)
+  if err == "no_saved_wifi" then return "No saved Wi-Fi (set in Settings)" end
+  if err == "wifi_timeout" then return "Wi-Fi join timed out" end
+  if err == "low_memory" then return "Low memory for HTTPS; retry" end
+  if err == "permission_denied" then return "Network permission denied" end
   if err == "no_wifi" or err == "offline" or err == "no_network" then return "No Wi-Fi (connect in Settings)" end
+  if err == "not_found" then return "City not found" end
+  if err == "short" then return "Enter at least 2 letters" end
   return (err == "no_loc") and "Set location first" or (pfx .. ": " .. tostring(err))
 end
 
@@ -53,11 +59,21 @@ local function runNet(ctx, msg, fn)
   busy, statusLine = true, msg
   ctx:invalidate()
   local function exec()
+    photoList = {}
+    if ctx.unload then
+      ctx:unload("lib/widgets")
+      ctx:unload("lib/w_reading")
+      ctx:unload("lib/w_sys")
+    end
+    ctx:gc()
     local ok, err = pcall(fn)
     if ctx.unload then ctx:unload("lib/weather") end
     ctx:gc()
     busy, statusLine = false, ""
-    if not ok then ctx.dialog:toast("Error: " .. tostring(err)) end
+    if not ok then
+      local es = tostring(err)
+      ctx.dialog:toast(es:find("memory", 1, true) and "Low memory for HTTPS; retry" or ("Error: " .. es))
+    end
     ctx:invalidate()
   end
   if ctx.after then ctx:after(40, exec) else exec() end
@@ -259,6 +275,7 @@ local function activate(ctx, it)
     elseif it.id == "city" then
       ctx.input:text({ title = "Enter City", text = cfg.weather_city or "", max_bytes = 64 }, function(_, text)
         if not text or #text < 2 then return end
+        cityResults = {}
         runNet(ctx, "Connecting Wi-Fi & searching...", function()
           local list, err = require("lib/weather").searchCity(ctx, text)
           if list and #list > 0 then cityResults = list; screen = "city_pick"; sel = 1

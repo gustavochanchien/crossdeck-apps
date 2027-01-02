@@ -1,0 +1,15 @@
+{
+  "app_id": "cd_clocks",
+  "display_name": "TypoClock",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Modern e-ink clock & lockscreen with Word Clock, Swiss Minimal, and Analog Bauhaus styles, plus Dark Mode.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": [],
+  "lockscreen": {
+    "enabled": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 60
+  }
+}

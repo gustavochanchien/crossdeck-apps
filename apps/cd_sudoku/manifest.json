@@ -1,0 +1,10 @@
+{
+  "app_id": "cd_sudoku",
+  "display_name": "Sudoku Zen",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Modern e-ink 9x9 Sudoku with instant puzzle generator, inline digit picker, pencil marks, hints, and live conflict markers.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}

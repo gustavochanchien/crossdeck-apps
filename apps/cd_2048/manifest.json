@@ -1,0 +1,10 @@
+{
+  "app_id": "cd_2048",
+  "display_name": "2048 Crisp",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "High-contrast e-ink 2048 with tiered monochrome tiles, 1-level undo, pure arrow sliding, and persistent scores.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": []
+}

@@ -1,0 +1,16 @@
+{
+  "app_id": "cd_weather",
+  "display_name": "SkyCast Weather",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Offline-first e-ink weather dashboard with hourly trend, 5-day forecast, IP locate, dark mode, and lockscreen.",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["net", "storage"],
+  "lockscreen": {
+    "enabled": true,
+    "net": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 3600
+  }
+}
