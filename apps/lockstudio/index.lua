@@ -1,12 +1,13 @@
--- Lockscreen Studio thin router (~3.5 KB).
--- Unloads lib/studio_ui (18 KB) and all widget renderers during Wi-Fi / Weather ops
--- so ESP32-C3 has maximum contiguous SRAM for Wi-Fi + HTTP + JSON parsing.
+-- Lockscreen Studio thin router (~3.8 KB).
+-- Keeps ONLY ONE UI module in RAM at a time (studio_home OR studio_sub OR widgets OR weather_net)
+-- so ESP32-C3 stays comfortably under its ~85 KB Lua cap on every screen and during Wi-Fi ops.
 local cfgMod = require("lib/cfg")
 
 local st = {
   cfg = nil, screen = "home", sel = 1, editRow = 1,
   cityResults = {}, photoList = {}, statusLine = "", busy = false,
 }
+local activeUi = nil
 
 local function netErr(pfx, err)
   if err == "no_saved_wifi" then return "No saved Wi-Fi (set in Settings)" end
@@ -26,14 +27,25 @@ end
 local function unloadAllUi(ctx)
   st.photoList = {}
   if ctx.unload then
-    ctx:unload("lib/studio_ui")
+    ctx:unload("lib/studio_home")
+    ctx:unload("lib/studio_sub")
     ctx:unload("lib/widgets")
     ctx:unload("lib/w_reading")
     ctx:unload("lib/w_sys")
     ctx:unload("lib/weather")
     ctx:unload("lib/weather_net")
   end
+  activeUi = nil
   ctx:gc()
+end
+
+local function loadUiModule(ctx, modName)
+  if activeUi ~= modName then
+    if activeUi and ctx.unload then ctx:unload(activeUi) end
+    activeUi = modName
+    ctx:gc()
+  end
+  return require(modName)
 end
 
 local function runWeatherOp(ctx, op, arg)
@@ -114,12 +126,12 @@ function on_draw(ctx, g)
     return
   end
   if st.screen == "preview" then
-    if ctx.unload then ctx:unload("lib/studio_ui") end
-    ctx:gc()
+    unloadAllUi(ctx)
     require("lib/widgets").render(ctx, g, st.cfg, true)
     return
   end
-  require("lib/studio_ui").draw(ctx, g, st)
+  local mod = loadUiModule(ctx, (st.screen == "home") and "lib/studio_home" or "lib/studio_sub")
+  mod.draw(ctx, g, st)
 end
 
 function on_input(ctx, ev)
@@ -133,5 +145,8 @@ function on_input(ctx, ev)
     return true
   end
   if st.busy then return true end
-  return require("lib/studio_ui").input(ctx, ev, st, startNetOp)
+  if st.screen == "home" then
+    return loadUiModule(ctx, "lib/studio_home").input(ctx, ev, st)
+  end
+  return loadUiModule(ctx, "lib/studio_sub").input(ctx, ev, st, startNetOp)
 end

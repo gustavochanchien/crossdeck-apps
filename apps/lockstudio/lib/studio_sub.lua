@@ -1,14 +1,27 @@
--- Lockscreen Studio UI module (unloaded from Lua RAM during Wi-Fi / Weather HTTP ops
--- so ESP32-C3 has maximum contiguous SRAM for Wi-Fi + plain HTTP weather fetches).
+-- Lockscreen Studio sub-screens module (unloaded when on Home, Preview, or Wi-Fi ops).
 local cfgMod = require("lib/cfg")
 local M = {}
+
+local O_SM = { font = "small", color = "black" }
+local O_SMB = { font = "small", bold = true, color = "black" }
+local O_MDB = { font = "medium", bold = true, color = "black" }
+local O_LGB = { font = "large", bold = true, color = "black" }
+local O_S1 = { thickness = 1, color = "black" }
+local O_S2 = { thickness = 2, color = "black" }
+local O_FG = { fill = true, color = "light_gray" }
+local O_FB = { fill = true, color = "black" }
+local O_FW = { fill = true, color = "white" }
+local O_SW1 = { thickness = 1, color = "white" }
+local O_SW2 = { thickness = 2, color = "white" }
+local O_SMW = { font = "small", bold = true, color = "white" }
+local O_SMWR = { font = "small", color = "white" }
 
 local SCHED = {
   { 86400, "Midnight Only", "Best battery" }, { 21600, "Every 6 Hours", "Balanced" },
   { 10800, "Every 3 Hours", "Frequent" }, { 3600, "Hourly", "Best charge graph" },
 }
 local TITLES = {
-  home = "Lockscreen Studio", layout = "Layout & Slots", weather = "Weather Setup", city_pick = "Select City",
+  layout = "Layout & Slots", weather = "Weather Setup", city_pick = "Select City",
   reading = "Reading Stats", qr = "QR Code", photo = "Photo Card", notes = "Notes Card", schedule = "Wake Schedule",
 }
 local PRESETS = {
@@ -22,18 +35,13 @@ local function cyc(list, cur)
   return list[1]
 end
 
-local function schedLbl(sec)
-  for _, s in ipairs(SCHED) do if s[1] == sec then return s[2] end end
-  return math.floor((sec or 3600) / 60) .. "m"
-end
-
-local function clip(g, txt, font, maxW, bold)
+local function clip(g, txt, opt, maxW)
   txt = tostring(txt or "")
-  if maxW <= 8 or g:measure(txt, { font = font, bold = bold }) <= maxW then return txt end
+  if maxW <= 8 or g:measure(txt, opt) <= maxW then return txt end
   local lo, hi = 0, #txt
   while lo < hi do
     local mid = math.floor((lo + hi + 1) / 2)
-    if g:measure(txt:sub(1, mid) .. "...", { font = font, bold = bold }) <= maxW then lo = mid else hi = mid - 1 end
+    if g:measure(txt:sub(1, mid) .. "...", opt) <= maxW then lo = mid else hi = mid - 1 end
   end
   return (lo <= 0) and "..." or (txt:sub(1, lo) .. "...")
 end
@@ -44,29 +52,14 @@ local function rowSum(r)
 end
 
 local function listGeom(screen, sh)
-  local top = (screen == "home") and 168 or ((screen == "layout") and 216 or ((screen == "row_edit") and 206 or 58))
+  local top = (screen == "layout") and 216 or ((screen == "row_edit") and 206 or 58)
   return top, 58, math.max(1, math.floor((sh - top - 38) / 58))
 end
 
-local function menuItems(ctx, st)
+local function subItems(ctx, st)
   local cfg, screen = st.cfg, st.screen
   local S = cfgMod.WIDGET_SHORT
-  if screen == "home" then
-    local def = ctx.lockscreen and ctx.lockscreen:is_default() or false
-    local city, ph = cfg.weather_city or "", cfg.photo_path or ""
-    return {
-      { id = "preview", t = "Preview Lockscreen", s = "Live full-screen render", v = "VIEW" },
-      { id = "set_def", t = def and "Active Lockscreen" or "Set as Lockscreen", s = def and "Shown on sleep" or "Use on sleep", v = def and "ON" or "OFF", hi = def },
-      { id = "dark", t = "Dark Mode", s = "Invert lockscreen colors", v = cfg.dark_mode and "DARK" or "LIGHT", hi = cfg.dark_mode },
-      { id = "layout", t = "Layout & Widget Slots", s = "3 rows · single or split", v = ">" },
-      { id = "weather", t = "Weather Setup", s = (#city > 0) and city or "IP locate or city search", v = cfg.weather_days .. "d · °" .. cfg.weather_unit },
-      { id = "reading", t = "Reading Stats", s = cfgMod.READING_STYLE_LABELS[cfg.reading_style] or cfg.reading_style, v = ">" },
-      { id = "qr", t = "QR Code", s = (cfg.qr_label or "Scan Me") .. " · " .. (cfg.qr_text or ""):sub(1, 20), v = ">" },
-      { id = "photo", t = "Photo Card", s = (#ph > 0) and (ph:match("([^/]+)$") or ph) or "Pick image from SD", v = (#ph > 0) and "SET" or "NONE", hi = (#ph > 0) },
-      { id = "notes", t = "Notes Card", s = (cfg.notes_source == "auto") and "Auto (Notes App)" or "Custom Note", v = (cfg.notes_source == "auto") and "AUTO" or "CUSTOM" },
-      { id = "schedule", t = "Wake & Refresh", s = "Wake interval", v = schedLbl(cfg.wake_interval_sec) },
-    }
-  elseif screen == "layout" then
+  if screen == "layout" then
     local lbls = { "Row 1 (Top)", "Row 2 (Middle)", "Row 3 (Bottom)" }
     local it = {}
     for i = 1, 3 do it[i] = { id = "r" .. i, t = lbls[i], s = rowSum(cfg.rows[i]), v = (cfg.rows[i].mode == "split") and "SPLIT" or "1-COL" } end
@@ -135,56 +128,39 @@ local function menuItems(ctx, st)
   return {}
 end
 
-local function drawPill(g, x, y, txt, filled, inv)
-  local pw = g:measure(txt, { font = "small", bold = true }) + 14
-  local fg, bg = inv and "white" or "black", inv and "black" or "white"
-  g:round_rect(x, y, pw, 22, 6, filled and { fill = true, color = fg } or { thickness = 1, color = fg })
-  g:text(x + 7, y + 3, txt, { font = "small", bold = true, color = filled and bg or fg })
+local function drawPill(g, x, y, txt, filled)
+  local pw = g:measure(txt, O_SMB) + 14
+  g:round_rect(x, y, pw, 22, 6, filled and O_FB or O_S1)
+  g:text(x + 7, y + 3, txt, filled and O_SMW or O_SMB)
   return pw
 end
 
-local function drawWireframe(g, cfg, x, y, w, h, activeRow, big)
+local function drawBigWireframe(g, cfg, x, y, w, h, activeRow)
   local dk = cfg.dark_mode
-  local bg, fg = dk and "black" or "white", dk and "white" or "black"
-  g:round_rect(x, y, w, h, 8, { fill = true, color = bg })
-  g:round_rect(x, y, w, h, 8, { thickness = 2, color = fg })
-  local hh = big and 20 or 14
-  if big then
-    g:text(x + 10, y + 4, "Date", { font = "small", bold = true, color = fg })
-    local bt = dk and "DARK · 85%" or "LIGHT · 85%"
-    g:text(x + w - 10 - g:measure(bt, { font = "small" }), y + 4, bt, { font = "small", color = fg })
-  else
-    g:line(x + 7, y + 7, x + 46, y + 7, { thickness = 2, color = fg })
-    g:line(x + w - 22, y + 7, x + w - 7, y + 7, { thickness = 2, color = fg })
-  end
-  g:line(x + 6, y + hh, x + w - 6, y + hh, { thickness = 1, color = fg })
-
-  local pad, gap = big and 8 or 5, big and 5 or 3
-  local topY = y + hh + (big and 6 or 4)
-  local rh = math.floor(((y + h - pad) - topY - gap * 2) / 3)
-  local cw, S = w - pad * 2, cfgMod.WIDGET_SHORT
-
+  local s1, s2 = dk and O_SW1 or O_S1, dk and O_SW2 or O_S2
+  local tB, tR = dk and O_SMW or O_SMB, dk and O_SMWR or O_SM
+  g:round_rect(x, y, w, h, 8, dk and O_FB or O_FW)
+  g:round_rect(x, y, w, h, 8, s2)
+  g:text(x + 10, y + 4, "Date", tB)
+  local bt = dk and "DARK · 85%" or "LIGHT · 85%"
+  g:text(x + w - 10 - g:measure(bt, tR), y + 4, bt, tR)
+  g:line(x + 6, y + 20, x + w - 6, y + 20, s1)
+  local topY, rh, cw, S = y + 26, math.floor((h - 44) / 3), w - 16, cfgMod.WIDGET_SHORT
   local function slot(sx, sy, sw, sh, lbl, hi)
-    if hi then
-      g:round_rect(sx, sy, sw, sh, 5, { fill = true, color = "light_gray" })
-      g:round_rect(sx, sy, sw, sh, 5, { thickness = 2, color = fg })
-    else
-      g:round_rect(sx, sy, sw, sh, 5, { thickness = 1, color = fg })
-    end
-    local tx = clip(g, lbl, "small", sw - 6, hi)
-    local tw = g:measure(tx, { font = "small", bold = hi })
-    g:text(sx + math.floor((sw - tw) / 2), sy + math.max(1, math.floor((sh - 16) / 2)), tx, { font = "small", bold = hi, color = hi and "black" or fg })
+    if hi then g:round_rect(sx, sy, sw, sh, 5, O_FG); g:round_rect(sx, sy, sw, sh, 5, s2)
+    else g:round_rect(sx, sy, sw, sh, 5, s1) end
+    local opt = hi and O_SMB or tR
+    local tx = clip(g, lbl, opt, sw - 6)
+    g:text(sx + math.floor((sw - g:measure(tx, opt)) / 2), sy + math.max(1, math.floor((sh - 16) / 2)), tx, opt)
   end
-
   for i = 1, 3 do
-    local r, ry, hi = cfg.rows[i], topY + (i - 1) * (rh + gap), (i == activeRow)
-    local pre = big and ("R" .. i .. ": ") or ""
+    local r, ry, hi = cfg.rows[i], topY + (i - 1) * (rh + 5), (i == activeRow)
     if r.mode == "split" then
-      local hw = math.floor((cw - gap) / 2)
-      slot(x + pad, ry, hw, rh, pre .. (S[r.left] or r.left), hi)
-      slot(x + pad + hw + gap, ry, cw - hw - gap, rh, S[r.right] or r.right, hi)
+      local hw = math.floor((cw - 5) / 2)
+      slot(x + 8, ry, hw, rh, "R" .. i .. ": " .. (S[r.left] or r.left), hi)
+      slot(x + 13 + hw, ry, cw - hw - 5, rh, S[r.right] or r.right, hi)
     else
-      slot(x + pad, ry, cw, rh, pre .. (S[r.left] or r.left), hi)
+      slot(x + 8, ry, cw, rh, "R" .. i .. ": " .. (S[r.left] or r.left), hi)
     end
   end
 end
@@ -193,28 +169,14 @@ local function goBack(ctx, st)
   st.statusLine = ""
   if st.screen == "row_edit" then st.screen = "layout"; st.sel = st.editRow
   elseif st.screen == "city_pick" then st.screen = "weather"; st.sel = 2
-  elseif st.screen ~= "home" then st.screen = "home"; st.sel = 1
-  else ctx:quit() end
+  else st.screen = "home"; st.sel = 1 end
   ctx:invalidate()
 end
 
 local function activate(ctx, st, it, startNetOp)
-  if not it or st.busy then return end
+  if not it then return end
   local cfg, screen = st.cfg, st.screen
-  st.statusLine = ""
-  if screen == "home" then
-    if it.id == "preview" then st.screen = "preview"
-    elseif it.id == "set_def" then
-      cfgMod.save(ctx, cfg)
-      ctx.dialog:toast((ctx.lockscreen and ctx.lockscreen:set_default(cfg.wake_interval_sec)) and "Lockscreen enabled!" or "Failed")
-    elseif it.id == "dark" then
-      cfg.dark_mode = not cfg.dark_mode; cfgMod.save(ctx, cfg)
-      ctx.dialog:toast(cfg.dark_mode and "Dark Mode ON" or "Light Mode ON")
-    elseif it.id == "photo" then
-      st.photoList = (ctx.system and ctx.system.list_photos) and ctx.system:list_photos() or {}
-      st.screen = "photo"; st.sel = 1
-    else st.screen = it.id; st.sel = 1 end
-  elseif screen == "layout" then
+  if screen == "layout" then
     if it.id == "r1" or it.id == "r2" or it.id == "r3" then
       st.editRow = tonumber(it.id:sub(2)); st.screen = "row_edit"; st.sel = 1
     elseif PRESETS[it.id] then
@@ -231,9 +193,7 @@ local function activate(ctx, st, it, startNetOp)
     elseif it.id == "right" then r.right = cyc(cfgMod.WIDGET_IDS, r.right) end
     cfgMod.save(ctx, cfg)
   elseif screen == "weather" then
-    if it.id == "ip" then
-      startNetOp(ctx, "Connecting Wi-Fi & locating...", "ip", nil)
-      return
+    if it.id == "ip" then startNetOp(ctx, "Connecting Wi-Fi & locating...", "ip", nil); return
     elseif it.id == "city" then
       ctx.input:text({ title = "Enter City", text = cfg.weather_city or "", max_bytes = 64 }, function(_, text)
         if not text or #text < 2 then return end
@@ -245,13 +205,9 @@ local function activate(ctx, st, it, startNetOp)
     elseif it.id == "ref" then cfg.weather_refresh = cyc({ "midnight", "every_6h", "manual" }, cfg.weather_refresh); cfgMod.save(ctx, cfg)
     elseif it.id == "batt" then cfg.weather_min_batt = cyc({ 20, 30, 40, 50 }, cfg.weather_min_batt); cfgMod.save(ctx, cfg)
     elseif it.id == "unit" then cfg.weather_unit = (cfg.weather_unit == "C") and "F" or "C"; cfgMod.save(ctx, cfg)
-    elseif it.id == "now" then
-      startNetOp(ctx, "Connecting Wi-Fi & syncing...", "now", nil)
-      return
-    end
+    elseif it.id == "now" then startNetOp(ctx, "Connecting Wi-Fi & syncing...", "now", nil); return end
   elseif screen == "city_pick" and it.d then
-    startNetOp(ctx, "Fetching forecast for " .. it.d.city .. "...", "pick", it.d)
-    return
+    startNetOp(ctx, "Fetching forecast for " .. it.d.city .. "...", "pick", it.d); return
   elseif screen == "reading" then
     if it.id == "style" then cfg.reading_style = cyc(cfgMod.READING_STYLES, cfg.reading_style)
     else cfg.reading_period = cyc(cfgMod.READING_PERIODS, cfg.reading_period) end
@@ -287,40 +243,28 @@ function M.draw(ctx, g, st)
   local cfg, screen = st.cfg, st.screen
   local sw, sh = g:size()
   g:clear("white")
-
-  local items = menuItems(ctx, st)
+  local items = subItems(ctx, st)
   if st.sel < 1 then st.sel = 1 elseif st.sel > #items and #items > 0 then st.sel = #items end
 
   local title = (screen == "row_edit") and ("Edit Row " .. st.editRow) or (TITLES[screen] or "Lockscreen Studio")
-  local bt = (screen == "home") and "Exit" or "< Back"
-  local bw = g:measure(bt, { font = "small", bold = true }) + 18
+  local bw = g:measure("< Back", O_SMB) + 18
   local bx = sw - bw - 14
-  g:round_rect(bx, 10, bw, 28, 7, { thickness = 1 })
-  g:text(bx + 9, 16, bt, { font = "small", bold = true })
+  g:round_rect(bx, 10, bw, 28, 7, O_S1)
+  g:text(bx + 9, 16, "< Back", O_SMB)
   local rxEdge = bx - 8
   if #items > 0 then
     local cnt = st.sel .. "/" .. #items
-    local cw = g:measure(cnt, { font = "small" })
-    g:text(rxEdge - cw, 16, cnt, { font = "small" })
+    local cw = g:measure(cnt, O_SM)
+    g:text(rxEdge - cw, 16, cnt, O_SM)
     rxEdge = rxEdge - cw - 10
   end
-  g:text(16, 12, clip(g, title, "large", rxEdge - 16, true), { font = "large", bold = true })
-  g:line(14, 48, sw - 14, 48, { thickness = 2 })
+  g:text(16, 12, clip(g, title, O_LGB, rxEdge - 16), O_LGB)
+  g:line(14, 48, sw - 14, 48, O_S2)
 
-  if screen == "home" then
-    g:round_rect(14, 56, sw - 28, 102, 10, { thickness = 1 })
-    drawWireframe(g, cfg, 22, 63, 140, 88, 0, false)
-    local rx, rw = 172, sw - 196
-    local def = ctx.lockscreen and ctx.lockscreen:is_default() or false
-    local p1 = drawPill(g, rx, 66, def and "ACTIVE" or "INACTIVE", def, false)
-    drawPill(g, rx + p1 + 8, 66, cfg.dark_mode and "DARK" or "LIGHT", cfg.dark_mode, false)
-    g:text(rx, 95, clip(g, (#(cfg.weather_city or "") > 0) and cfg.weather_city or "Weather: Not set", "small", rw, true), { font = "small", bold = true })
-    g:text(rx, 115, clip(g, schedLbl(cfg.wake_interval_sec) .. " · " .. cfg.weather_days .. "d · °" .. cfg.weather_unit, "small", rw, false), { font = "small" })
-    g:text(rx, 135, clip(g, "Tap preview for full screen", "small", rw, false), { font = "small" })
-  elseif screen == "layout" then
-    drawWireframe(g, cfg, 14, 56, sw - 28, 150, (st.sel <= 3) and st.sel or 0, true)
+  if screen == "layout" then
+    drawBigWireframe(g, cfg, 14, 56, sw - 28, 150, (st.sel <= 3) and st.sel or 0)
   elseif screen == "row_edit" then
-    drawWireframe(g, cfg, 14, 56, sw - 28, 140, st.editRow, true)
+    drawBigWireframe(g, cfg, 14, 56, sw - 28, 140, st.editRow)
   end
 
   local top, rh, vis = listGeom(screen, sh)
@@ -329,43 +273,30 @@ function M.draw(ctx, g, st)
   for i = startI, math.min(#items, startI + vis - 1) do
     local it, ry, on = items[i], top + (i - startI) * rh, (i == st.sel)
     local bh, rPad = rh - 8, 12
-    g:round_rect(14, ry, rowW, bh, 8, on and { fill = true, color = "light_gray" } or { thickness = 1 })
+    g:round_rect(14, ry, rowW, bh, 8, on and O_FG or O_S1)
     if it.v and #it.v > 0 then
-      local pw = g:measure(it.v, { font = "small", bold = true }) + 14
-      drawPill(g, 14 + rowW - pw - 10, ry + math.floor((bh - 22) / 2), it.v, it.hi == true, false)
+      local pw = g:measure(it.v, O_SMB) + 14
+      drawPill(g, 14 + rowW - pw - 10, ry + math.floor((bh - 22) / 2), it.v, it.hi == true)
       rPad = pw + 22
     end
     local tw = rowW - 14 - rPad
-    if it.s and #it.s > 0 then
-      g:text(24, ry + 6, clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = "black" })
-      g:text(24, ry + 29, clip(g, it.s, "small", tw, false), { font = "small", color = "black" })
-    else
-      g:text(24, ry + math.floor((bh - 20) / 2), clip(g, it.t, "medium", tw, true), { font = "medium", bold = true, color = "black" })
-    end
+    g:text(24, ry + 6, clip(g, it.t, O_MDB, tw), O_MDB)
+    if it.s and #it.s > 0 then g:text(24, ry + 29, clip(g, it.s, O_SM, tw), O_SM) end
   end
   if hasScroll then
     local sx, shT = sw - 16, vis * rh - 8
-    g:round_rect(sx, top, 5, shT, 2, { thickness = 1 })
+    g:round_rect(sx, top, 5, shT, 2, O_S1)
     local th = math.max(18, math.floor((shT * vis) / #items))
-    g:round_rect(sx, top + math.floor(((shT - th) * (startI - 1)) / math.max(1, #items - vis)), 5, th, 2, { fill = true })
+    g:round_rect(sx, top + math.floor(((shT - th) * (startI - 1)) / math.max(1, #items - vis)), 5, th, 2, O_FB)
   end
-
-  g:line(14, sh - 34, sw - 14, sh - 34, { thickness = 1 })
-  if #st.statusLine > 0 then
-    g:round_rect(14, sh - 29, sw - 28, 24, 5, { fill = true })
-    g:text(22, sh - 25, clip(g, st.statusLine, "small", sw - 44, true), { font = "small", bold = true, color = "white" })
-  else
-    g:text(16, sh - 24, "Up/Down: Move · OK/Tap: Select · Back", { font = "small" })
-  end
+  g:line(14, sh - 34, sw - 14, sh - 34, O_S1)
+  g:text(16, sh - 24, "Up/Down: Move · OK/Tap: Select · Back", O_SM)
 end
 
 function M.input(ctx, ev, st, startNetOp)
-  local items = menuItems(ctx, st)
+  local items = subItems(ctx, st)
   if ev.type == "key" and ev.key == "back" then
-    if ev.phase == "up" or not ev.phase then
-      if st.screen == "home" then return false end
-      goBack(ctx, st)
-    end
+    if ev.phase == "up" or not ev.phase then goBack(ctx, st) end
     return true
   end
   if ev.type == "key" and (ev.phase == "down" or ev.phase == "hold" or not ev.phase) then
@@ -375,9 +306,6 @@ function M.input(ctx, ev, st, startNetOp)
   elseif ev.gesture == "tap" then
     local d = ctx.device:display()
     if ev.y <= 48 and ev.x >= d.width - 118 then goBack(ctx, st); return true end
-    if st.screen == "home" and ev.y >= 56 and ev.y <= 158 and ev.x >= 14 and ev.x <= 166 then
-      st.screen = "preview"; ctx:invalidate(); return true
-    end
     if st.screen == "layout" and ev.y >= 82 and ev.y <= 202 and ev.x >= 14 and ev.x <= d.width - 14 then
       st.editRow = math.max(1, math.min(3, math.floor((ev.y - 82) / 40) + 1)); st.screen = "row_edit"; st.sel = 1; ctx:invalidate(); return true
     end
