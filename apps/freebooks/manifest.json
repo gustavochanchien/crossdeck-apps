@@ -1,0 +1,14 @@
+{
+  "id": "freebooks",
+  "app_id": "freebooks",
+  "name": "FreeBooks",
+  "display_name": "FreeBooks",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "category": "reading",
+  "description": "Public-domain EPUBs from Gutenberg, Internet Archive, Wikisource & Standard Ebooks",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["net", "storage", "library"],
+  "capabilities": ["network", "library"]
+}

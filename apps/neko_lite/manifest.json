@@ -1,0 +1,14 @@
+{
+  "app_id": "neko_lite",
+  "id": "neko_lite",
+  "display_name": "Neko-Lite",
+  "name": "Neko-Lite",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "category": "reading",
+  "description": "MangaDex browser, live reader & HD .xtc offline downloader (uninstallable)",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["net", "storage", "library"],
+  "capabilities": ["network", "library"]
+}

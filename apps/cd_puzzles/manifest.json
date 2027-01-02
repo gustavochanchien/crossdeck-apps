@@ -1,0 +1,10 @@
+{
+  "app_id": "cd_puzzles",
+  "display_name": "GridBox Puzzles",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Modern Lights Out (with solver hint) & Slide Puzzle (3x3-5x5) e-ink suite",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["storage"]
+}

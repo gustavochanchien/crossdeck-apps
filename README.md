@@ -35,6 +35,11 @@ Every app in this repository is **keypress-native** (full D-pad + OK + Back navi
 | **Sudoku Zen** | `cd_sudoku` | CrossDeck | Games | — | Arrows move 9×9 grid, OK inline digit picker, Down action bar |
 | **2048 Crisp** | `cd_2048` | CrossDeck | Games | — | Arrows slide tiles directly, OK Undo/New Game overlay |
 | **Minesweeper Pro** | `cd_mines` | CrossDeck | Games | — | Arrows move grid, OK reveal/chord, Hold OK or Down for Flag |
+| **FreeBooks** | `freebooks` | CrossDeck | Reading | — | Up/Down browse, Left/Right switch source/pages, OK download & Read Now |
+| **Neko-Lite** | `neko_lite` | CrossDeck | Reading | — | Up/Down browse, OK stream/download HD `.xtc`, Right/Left page turns |
+| **StripDeck Comics** | `cd_comics` | CrossDeck | Lockscreen | Yes | Left/Right prev/next, OK Alt-Text sheet, Down pill bar, Back menu |
+| **Tactics Chess** | `cd_chess` | CrossDeck | Games | — | Arrows move board cursor, OK select/move piece, Back hint/pack menu |
+| **GridBox Puzzles** | `cd_puzzles` | CrossDeck | Games | — | Arrows move/slide, OK toggle/hint, Left/Right switch mode & grid size |
 | **Word Clock** | `wordclock` | `X3 PORT` | Lockscreen | Yes | Left/Right focus button, Up/Down cycle language, OK activate |
 | **Literary Clock** | `litclock` | `X3 PORT` | Lockscreen | Yes | Up/Down cycle quotes, Left/Right focus button, OK activate |
 | **Weather** | `weather` | `X3 PORT` | Lockscreen | Yes | Left/Right focus toolbar, Up/Down pick city, OK activate |
@@ -49,7 +54,7 @@ Every app in this repository is **keypress-native** (full D-pad + OK + Back navi
 | **Slide Puzzle** | `slidepuzzle` | `X3 PORT` | Games | — | Arrows slide tiles directly, OK opens New/Size/Stats/Settings bar |
 | **PocketAI** | `pocketai` | `X3 PORT` | Tools | — | Up/Down browse prompts & vault results, OK generate/select, Back return |
 
-*(All 21 curated apps above are built into CrossDeck's on-device Store; `pocketai` is additionally available in `catalog.json` and via manual SD / Web Studio sideloading alongside optional `.ttb2` models in `/.crossink/ai/`.)*
+*(All 33 curated apps above are built into CrossDeck's on-device Store; `pocketai` is additionally available in `catalog.json` and via manual SD / Web Studio sideloading alongside optional `.ttb2` models in `/.crossink/ai/`.)*
 
 ---
 
@@ -172,6 +177,6 @@ end
 
 ## Credits & Licensing
 
-CrossDeck-original apps (`lockstudio`, `magic8ball`, `battleship`, `tictactoe`, `mastermind`, `chessplay`, `calculator`, `dailyquotes`, `qrwallet`, `pocketai`) and keypress adaptations are released under the **MIT License**.
+CrossDeck-original apps (`lockstudio`, `magic8ball`, `battleship`, `tictactoe`, `mastermind`, `chessplay`, `calculator`, `dailyquotes`, `qrwallet`, `freebooks`, `neko_lite`, `cd_tasks`, `cd_notes`, `cd_weather`, `cd_clocks`, `cd_sudoku`, `cd_2048`, `cd_mines`, `cd_comics`, `cd_chess`, `cd_puzzles`, `pocketai`) and keypress adaptations are released under the **MIT License**.
 
 Keypress-native `X3 PORT` apps (`wordclock`, `litclock`, `weather`, `notes`, `tasks`, `xkcd`, `sudoku`, `chess`, `game2048`, `minesweeper`, `lightsout`, and `slidepuzzle`) are adapted from [omer-faruq-xteink/touch-licorice-apps](https://github.com/omer-faruq-xteink/touch-licorice-apps) under the MIT License. See [`LICENSE`](./LICENSE) and [`NOTICE.md`](./NOTICE.md) for full copyright notices and dataset credits.

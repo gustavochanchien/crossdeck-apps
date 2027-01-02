@@ -240,6 +240,88 @@
       ]
     },
     {
+      "id": "freebooks",
+      "title": "FreeBooks",
+      "description": "Public-domain EPUB browser & downloader (Project Gutenberg, Internet Archive, Wikisource & Standard Ebooks) with resumable downloads and direct reader handoff.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Reading",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lib/sources.lua",
+        "lib/downloads.lua",
+        "lib/views.lua"
+      ]
+    },
+    {
+      "id": "neko_lite",
+      "title": "Neko-Lite",
+      "description": "MangaDex browser, live streaming reader & HD .xtc offline chapter downloader (installable/uninstallable).",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Reading",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lib/mangadex.lua",
+        "lib/browse.lua",
+        "lib/download.lua",
+        "lib/stream.lua",
+        "lib/downloads.lua"
+      ]
+    },
+    {
+      "id": "cd_comics",
+      "title": "StripDeck Comics",
+      "description": "Clean CrossDeck-native xkcd comic reader with offline cache, alt-text sheet, favorites & live lockscreen.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Lockscreen",
+      "lockscreen": true,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "lockscreen.lua"
+      ]
+    },
+    {
+      "id": "cd_chess",
+      "title": "Tactics Chess",
+      "description": "Crisp CrossDeck-native chess tactics trainer with 90 verified mate & tactic puzzles, hints & rating tracker.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua",
+        "data/mate1.txt",
+        "data/mate2.txt",
+        "data/tactics.txt"
+      ]
+    },
+    {
+      "id": "cd_puzzles",
+      "title": "GridBox Puzzles",
+      "description": "Modern CrossDeck-native Lights Out (with optimal GF(2) solver hint) & Slide Puzzle (3x3-5x5) e-ink suite.",
+      "version": "1.0.0",
+      "author": "CrossDeck",
+      "category": "Games",
+      "lockscreen": false,
+      "files": [
+        "manifest.json",
+        "favicon.ico",
+        "index.lua"
+      ]
+    },
+    {
       "id": "wordclock",
       "title": "Word Clock",
       "description": "Typographic word clock (EN/TR/DE) & live lockscreen with native keypress controls.",

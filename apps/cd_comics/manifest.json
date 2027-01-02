@@ -1,0 +1,16 @@
+{
+  "app_id": "cd_comics",
+  "display_name": "StripDeck Comics",
+  "version": "1.0.0",
+  "author": "CrossDeck",
+  "description": "Clean xkcd comic reader with offline cache, alt-text sheet & lockscreen",
+  "entry": "index.lua",
+  "api": "2.9",
+  "permissions": ["net", "storage"],
+  "lockscreen": {
+    "enabled": true,
+    "net": true,
+    "entry": "lockscreen.lua",
+    "interval_sec": 3600
+  }
+}
