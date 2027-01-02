@@ -144,7 +144,7 @@ function M.ensureWifi(ctx)
     return true
   end
   if reason == "no_saved_wifi" then return false, "No saved Wi-Fi (set in Settings)" end
-  if reason == "low_memory" then return false, "Low memory for Wi-Fi" end
+  if reason == "low_memory" or reason == "low_memory_wifi" then return false, "Low RAM (Wi-Fi); retry" end
   if reason == "permission_denied" then return false, "Network permission denied" end
   return false, "Wi-Fi connection timed out"
 end
@@ -174,7 +174,10 @@ local function apiGet(ctx, url, filter, maxItems)
     max_items = maxItems,
   }, function(_, r) resp = r end)
   if not resp then return nil, "No response from MangaDex" end
-  if resp.error == "low_memory" then return nil, "Low memory for HTTPS; retry" end
+  if resp.error == "low_memory" or resp.error == "low_memory_tls" then return nil, "Low RAM (TLS); retry" end
+  if resp.error == "low_memory_body" then return nil, "Low RAM (HTTP); retry" end
+  if resp.error == "low_memory_json" then return nil, "Low RAM (JSON); retry" end
+  if resp.error == "low_memory_wifi" then return nil, "Low RAM (Wi-Fi); retry" end
   if resp.error == "no_network" then return nil, "No Wi-Fi connection" end
   local st = tonumber(resp.status) or 0
   if st == 429 then return nil, "Rate-limited (429). Wait & retry." end

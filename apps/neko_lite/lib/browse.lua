@@ -3,23 +3,50 @@ local B = {}
 local fl, mn, mx, sf, ts = math.floor, math.min, math.max, string.format, tostring
 
 local sht, shSel = nil, 1
-local busy, bMsg = false, ""
 
-function B.isBusy() return busy end
+function B.isBusy() return false end
 function B.clearSheet() sht = nil end
+
+local function sanitizePath(raw, maxLen)
+  maxLen = maxLen or 44
+  local s, out, prevSp = ts(raw or ""), {}, false
+  for i = 1, #s do
+    if #out >= maxLen then break end
+    local b = s:byte(i)
+    local bad = (b < 0x20 or b >= 0x7F or b == 47 or b == 92 or b == 58 or b == 42 or b == 63 or b == 34 or b == 60 or b == 62 or b == 124)
+    if bad or b == 32 then
+      if #out > 0 and not prevSp then out[#out + 1] = " "; prevSp = true end
+    else
+      out[#out + 1] = string.char(b); prevSp = false
+    end
+  end
+  local r = table.concat(out):gsub("^[%s%.]+", ""):gsub("[%s%.]+$", "")
+  while r:find("..", 1, true) do r = r:gsub("%.%.", "_") end
+  return (#r > 0) and r or "Untitled"
+end
+
+local function chapterFilename(chNum, chId)
+  local clean = ts(chNum or ""):gsub("[^0-9%.]", ""):gsub("^%.+", ""):gsub("%.+$", "")
+  if #clean == 0 then
+    return "Ch_Oneshot_" .. sanitizePath(ts(chId or "00000000"):sub(1, 8), 8) .. ".xtc"
+  end
+  local dot = clean:find(".", 1, true)
+  local ip, fp = dot and clean:sub(1, dot - 1) or clean, dot and clean:sub(dot) or ""
+  while #ip < 4 do ip = "0" .. ip end
+  return "Ch_" .. ip .. fp .. ".xtc"
+end
 
 function B.syncLocal(ctx, st)
   st.cLoc = {}
   if not st.curM or #st.cList == 0 then return end
-  local md = require("lib/mangadex")
-  local dir, byP = md.seriesDir(st.curM.title), {}
+  local dir, byP = "/Manga/" .. sanitizePath(st.curM.title, 44), {}
   if ctx.library and ctx.library.list then
     for _, f in ipairs(ctx.library:list(dir) or {}) do
       if not f.is_dir then byP[f.path or (dir .. "/" .. ts(f.name))] = f.is_read == true end
     end
   end
   for _, c in ipairs(st.cList) do
-    local p = md.chapterPath(st.curM.title, c.chapter, c.id)
+    local p = dir .. "/" .. chapterFilename(c.chapter, c.id)
     st.cLoc[c.id] = {
       saved = byP[p] ~= nil,
       read = (byP[p] == true) or (ctx.state.read_ids[c.id] == true),
@@ -28,56 +55,12 @@ function B.syncLocal(ctx, st)
   end
 end
 
-local function runNet(ctx, app, msg, fn)
-  if busy then return end
-  busy, bMsg = true, msg
-  ctx:invalidate()
-  local function go()
-    app.unload(ctx, "lib/browse", "lib/mangadex")
-    local ok, err = pcall(fn)
-    busy, bMsg = false, ""
-    if ctx.gc then ctx:gc() end
-    if not ok then ctx.dialog:toast("Error: " .. ts(err)) end
-    ctx:invalidate()
-  end
-  if ctx.after then ctx:after(30, go) else go() end
-end
-
 function B.loadManga(ctx, app, st, kind, q, off)
-  st.prevKind = kind
-  if kind == "starred" then
-    st.mList = ctx.state.starred
-    st.mTot = #st.mList
-    st.mOff = 0
-    st.lSel = 1
-    app.setScreen("manga_list")
-    app.unload(ctx, "lib/browse")
-    ctx:invalidate()
-    return
-  end
-  local lb = (kind == "search") and ('Searching "' .. q .. '"...')
-    or (kind == "latest" and "Loading latest..." or "Loading popular...")
-  runNet(ctx, app, lb, function()
-    local md = require("lib/mangadex")
-    local res, err = (kind == "search") and md.search(ctx, q, off) or md.popular(ctx, off, kind)
-    if not res then ctx.dialog:toast(err or "MangaDex error"); return end
-    st.mList, st.mTot, st.mOff, st.mQ = res.items, res.total, res.offset, q or ""
-    st.lSel = 1
-    app.setScreen("manga_list")
-  end)
+  app.loadManga(ctx, kind, q, off)
 end
 
 function B.loadChapters(ctx, app, st, m, off)
-  st.curM = m
-  runNet(ctx, app, "Loading chapters...", function()
-    local md = require("lib/mangadex")
-    local res, err = md.chapters(ctx, m.id, off, ctx.state.settings.ch_order)
-    if not res then ctx.dialog:toast(err or "Failed loading chapters"); return end
-    st.cList, st.cTot, st.cOff, st.cRsn = res.items, res.total, res.offset, res.reason
-    B.syncLocal(ctx, st)
-    st.cSel = (#st.cList > 0) and 2 or 1
-    app.setScreen("chapters")
-  end)
+  app.loadChapters(ctx, m, off)
 end
 
 local function mRows(st)
@@ -243,24 +226,22 @@ function B.draw(ctx, g, ui, app, st, scr)
   end
 
   if sht then ui.sheetDraw(g, W, H, sht.title, sht.acts, shSel) end
-  if busy then ui.busy(g, W, H, bMsg) end
 end
 
 local function actM(ctx, app, st, r)
-  if r.k == "m" then B.loadChapters(ctx, app, st, r.m, 0)
-  elseif r.k == "prev" then B.loadManga(ctx, app, st, st.prevKind, st.mQ, mx(0, st.mOff - 10))
-  elseif r.k == "next" then B.loadManga(ctx, app, st, st.prevKind, st.mQ, st.mOff + 10) end
+  if r.k == "m" then app.loadChapters(ctx, r.m, 0)
+  elseif r.k == "prev" then app.loadManga(ctx, st.prevKind, st.mQ, mx(0, st.mOff - 10))
+  elseif r.k == "next" then app.loadManga(ctx, st.prevKind, st.mQ, st.mOff + 10) end
 end
 
 local function actC(ctx, app, st, r)
   if r.k == "batch" then openBatch(ctx, app, st)
   elseif r.k == "c" then openCh(ctx, st, r.i)
-  elseif r.k == "prev" then B.loadChapters(ctx, app, st, st.curM, mx(0, st.cOff - 15))
-  elseif r.k == "next" then B.loadChapters(ctx, app, st, st.curM, st.cOff + 15) end
+  elseif r.k == "prev" then app.loadChapters(ctx, st.curM, mx(0, st.cOff - 15))
+  elseif r.k == "next" then app.loadChapters(ctx, st.curM, st.cOff + 15) end
 end
 
 function B.input(ctx, ev, ui, app, st, scr, W, H)
-  if busy then return true end
   if sht then
     local a, ns, cl = ui.sheetInput(ev, W, H, sht.acts, shSel)
     if cl then sht = nil; ctx:invalidate(); return true end
